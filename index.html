@@ -116,5 +116,65 @@ const mq=document.getElementById('marquee');if(mq)mq.innerHTML+=mq.innerHTML;
 document.querySelectorAll('.upcoming').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('tapped')));
 </script>
 
+
+
+<!-- THEME SWITCH -->
+
+<button id="themeSwitch" type="button">
+  <span class="theme-icon">☾</span>
+  <span class="theme-label">DARK</span>
+</button>
+
+<script>
+(function () {
+
+  const root = document.documentElement;
+  const button = document.getElementById("themeSwitch");
+
+  if (!button) return;
+
+  function applyTheme(theme) {
+
+    root.setAttribute("data-theme", theme);
+
+    button.querySelector(".theme-icon").textContent =
+      theme === "dark" ? "☾" : "☀";
+
+    button.querySelector(".theme-label").textContent =
+      theme.toUpperCase();
+
+    button.setAttribute(
+      "aria-label",
+      "Switch to " + (theme === "dark" ? "light" : "dark") + " mode"
+    );
+
+  }
+
+  let savedTheme = "dark";
+
+  try {
+    savedTheme = localStorage.getItem("poshkin-theme") || "dark";
+  } catch (error) {}
+
+  applyTheme(savedTheme);
+
+  button.addEventListener("click", function () {
+
+    const nextTheme =
+      root.getAttribute("data-theme") === "dark"
+        ? "light"
+        : "dark";
+
+    applyTheme(nextTheme);
+
+    try {
+      localStorage.setItem("poshkin-theme", nextTheme);
+    } catch (error) {}
+
+  });
+
+})();
+</script>
+    
 </body>
 </html>
