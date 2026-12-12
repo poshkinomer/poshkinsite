@@ -49,6 +49,7 @@
   width:min(390px,calc(100vw - 32px));
   height:min(620px,calc(100vh - 125px));
   background:#0b0b0b;
+  color:#f2f2f2;
   border:1px solid rgba(255,255,255,.14);
   box-shadow:0 25px 70px rgba(0,0,0,.55);
   z-index:9997;
@@ -258,6 +259,141 @@
 #startChatButton:disabled,#newChatButton:disabled {
   opacity:.4;
   cursor:not-allowed;
+}
+
+/* ==========================================
+   CHAT LIGHT MODE
+========================================== */
+
+:root[data-theme="light"] #chatPanel {
+  background:#ffffff;
+  color:#171717;
+  border-color:#d0d0d0;
+  box-shadow:0 25px 70px rgba(0,0,0,.2);
+}
+
+:root[data-theme="light"] #chatButton {
+  background:#ffffff;
+  color:#171717;
+  border-color:#c8c8c8;
+  box-shadow:0 10px 35px rgba(0,0,0,.18);
+}
+
+:root[data-theme="light"] #chatButton:hover {
+  background:#eeeeee;
+}
+
+:root[data-theme="light"] .chat-header {
+  background:#ffffff;
+  border-bottom-color:#e0e0e0;
+}
+
+:root[data-theme="light"] .chat-title {
+  color:#171717;
+}
+
+:root[data-theme="light"] .chat-status {
+  color:#777777;
+}
+
+:root[data-theme="light"] .chat-status.ended {
+  color:#888888;
+}
+
+:root[data-theme="light"] #chatIntro {
+  background:#ffffff;
+  border-bottom-color:#e0e0e0;
+}
+
+:root[data-theme="light"] #chatIntro p {
+  color:#555555;
+}
+
+:root[data-theme="light"] .chat-fine-print {
+  color:#777777!important;
+}
+
+:root[data-theme="light"] #chatName,
+:root[data-theme="light"] #chatInput {
+  background:#f5f5f5;
+  color:#171717;
+  border-color:#d0d0d0;
+}
+
+:root[data-theme="light"] #chatName::placeholder,
+:root[data-theme="light"] #chatInput::placeholder {
+  color:#888888;
+}
+
+:root[data-theme="light"] #chatName:focus,
+:root[data-theme="light"] #chatInput:focus {
+  border-color:#777777;
+}
+
+:root[data-theme="light"] #startChatButton,
+:root[data-theme="light"] #newChatButton,
+:root[data-theme="light"] #chatSend {
+  background:#e8edf5;
+  color:#171717;
+  border-color:#c8c8c8;
+}
+
+:root[data-theme="light"] #startChatButton:hover,
+:root[data-theme="light"] #newChatButton:hover,
+:root[data-theme="light"] #chatSend:hover {
+  background:#dce6f0;
+}
+
+:root[data-theme="light"] #chatMessages {
+  background:#ffffff;
+}
+
+:root[data-theme="light"] .chat-message.visitor {
+  background:#dce6f0;
+  color:#171717;
+}
+
+:root[data-theme="light"] .chat-message.admin {
+  background:#f0f0f0;
+  color:#171717;
+  border-color:#e0e0e0;
+}
+
+:root[data-theme="light"] .chat-message-time {
+  color:#555555;
+}
+
+:root[data-theme="light"] .chat-empty {
+  color:#777777;
+}
+
+:root[data-theme="light"] #chatEndedNotice {
+  background:#ffffff;
+  color:#666666;
+  border-top-color:#e0e0e0;
+}
+
+:root[data-theme="light"] #chatComposer {
+  background:#ffffff;
+  border-top-color:#e0e0e0;
+}
+
+:root[data-theme="light"] #endVisitorChatButton {
+  color:#bd4444;
+  border-color:rgba(189,68,68,.4);
+}
+
+:root[data-theme="light"] #endVisitorChatButton:hover {
+  background:rgba(189,68,68,.08);
+  border-color:rgba(189,68,68,.7);
+}
+
+#chatPanel,
+#chatPanel * {
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    border-color .2s ease;
 }
 
 @media(max-width:600px) {
