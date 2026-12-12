@@ -190,6 +190,29 @@
   line-height:1.7;
 }
 
+/* VISITOR END CHAT BUTTON */
+#endVisitorChatButton {
+  display:none;
+  width:calc(100% - 24px);
+  margin:0 12px 12px;
+  padding:9px 12px;
+  border:1px solid rgba(255,110,110,.35);
+  background:transparent;
+  color:#ff9b9b;
+  cursor:pointer;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.65rem;
+  transition:.2s ease;
+}
+#endVisitorChatButton:hover {
+  background:rgba(255,90,90,.09);
+  border-color:rgba(255,110,110,.65);
+}
+#endVisitorChatButton:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
 #chatEndedNotice {
   display:none;
   padding:13px 16px;
@@ -370,6 +393,10 @@
 
   <div id="chatEndedNotice">This chat has ended.</div>
 
+  <button id="endVisitorChatButton" type="button">
+    End This Chat
+  </button>
+
   <form id="chatComposer">
     <textarea id="chatInput" maxlength="2000"
               placeholder="type a message..." rows="1"
@@ -413,6 +440,7 @@ const startChatButton = $("startChatButton");
 const newChatButton = $("newChatButton");
 const chatIntro = $("chatIntro");
 const chatEndedNotice = $("chatEndedNotice");
+const endVisitorChatButton = $("endVisitorChatButton");
 const chatStatus = $("chatStatus");
 const chatStatusText = $("chatStatusText");
 
@@ -504,6 +532,7 @@ function showBannedState() {
   chatInput.disabled = true;
   chatSend.disabled = true;
   newChatButton.style.display = "none";
+  endVisitorChatButton.style.display = "none";
   chatEndedNotice.textContent =
     "You cannot use live chat because this visitor ID has been blocked. If you believe this is a mistake, please contact contact@poshkinomer.com.";
   chatEndedNotice.classList.add("visible");
@@ -513,10 +542,12 @@ function showBannedState() {
 
 function showEndedState() {
   if (chatEnded) return;
+
   chatEnded = true;
   chatInput.disabled = true;
   chatSend.disabled = true;
   chatName.disabled = true;
+  endVisitorChatButton.style.display = "none";
   chatEndedNotice.textContent = "This chat has ended.";
   chatEndedNotice.classList.add("visible");
   newChatButton.style.display = "block";
@@ -540,6 +571,7 @@ function prepareForNewChat() {
   chatInput.disabled = true;
   chatSend.disabled = true;
   newChatButton.style.display = "none";
+  endVisitorChatButton.style.display = "none";
   chatEndedNotice.classList.remove("visible");
   setStatus("live");
   showSystemMessage("Enter your name to start a conversation.");
@@ -613,6 +645,8 @@ async function activateExistingChat(conversation) {
   chatInput.disabled = false;
   chatSend.disabled = false;
   newChatButton.style.display = "none";
+  endVisitorChatButton.style.display = "block";
+  endVisitorChatButton.disabled = false;
   chatEndedNotice.classList.remove("visible");
   setStatus("live");
 
@@ -725,6 +759,8 @@ async function startNewConversation() {
 
     startChatButton.style.display = "none";
     newChatButton.style.display = "none";
+    endVisitorChatButton.style.display = "block";
+    endVisitorChatButton.disabled = false;
     chatEndedNotice.classList.remove("visible");
 
     setStatus("live");
@@ -751,6 +787,47 @@ async function startNewConversation() {
 
 startChatButton.addEventListener("click", startNewConversation);
 newChatButton.addEventListener("click", startNewConversation);
+
+/* VISITOR END CHAT */
+endVisitorChatButton.addEventListener("click", async () => {
+  if (!conversationId || chatEnded || visitorBanned || !visitorUserId) return;
+
+  if (!confirm("End this conversation? You will need to start a new chat to message again.")) {
+    return;
+  }
+
+  endVisitorChatButton.disabled = true;
+
+  try {
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabaseClient
+      .from("conversations")
+      .update({
+        status: "ended",
+        ended_at: now,
+        updated_at: now
+      })
+      .eq("id", conversationId)
+      .eq("visitor_id", visitorUserId)
+      .eq("status", "open")
+      .select("id, status")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("The conversation could not be ended. It may already be closed.");
+    }
+
+    showEndedState();
+
+  } catch (error) {
+    console.error("Visitor end chat:", error);
+    endVisitorChatButton.disabled = false;
+    alert("Could not end the chat. Please try again.");
+  }
+});
 
 chatComposer.addEventListener("submit", async event => {
   event.preventDefault();
@@ -869,7 +946,6 @@ document.querySelectorAll(".upcoming").forEach(card => {
 });
 </script>
 
-  
 <!-- THEME SWITCH -->
 
 <button id="themeSwitch" type="button">
@@ -879,14 +955,12 @@ document.querySelectorAll(".upcoming").forEach(card => {
 
 <script>
 (function () {
-
   const root = document.documentElement;
   const button = document.getElementById("themeSwitch");
 
   if (!button) return;
 
   function applyTheme(theme) {
-
     root.setAttribute("data-theme", theme);
 
     button.querySelector(".theme-icon").textContent =
@@ -899,7 +973,6 @@ document.querySelectorAll(".upcoming").forEach(card => {
       "aria-label",
       "Switch to " + (theme === "dark" ? "light" : "dark") + " mode"
     );
-
   }
 
   let savedTheme = "dark";
@@ -911,7 +984,6 @@ document.querySelectorAll(".upcoming").forEach(card => {
   applyTheme(savedTheme);
 
   button.addEventListener("click", function () {
-
     const nextTheme =
       root.getAttribute("data-theme") === "dark"
         ? "light"
@@ -922,9 +994,7 @@ document.querySelectorAll(".upcoming").forEach(card => {
     try {
       localStorage.setItem("poshkin-theme", nextTheme);
     } catch (error) {}
-
   });
-
 })();
 </script>
 
