@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,35 +17,313 @@
 <meta name="description" content="Past events from Fraser Hack Club — workshops, game jams, and Haven Vancouver.">
 
 <style>
-.haven-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  margin-bottom: 1rem;
-  overflow: hidden;
-  border-radius: 8px;
+/* ================================
+   HAVEN CARD
+================================ */
+
+.haven-clickable {
+  cursor: pointer;
 }
 
-.haven-gallery img {
-  display: block;
+.haven-clickable:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 5px;
+}
+
+/* ================================
+   HAVEN EVENT MODAL
+================================ */
+
+#havenModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#havenModal.active {
+  display: flex;
+}
+
+.haven-modal-content {
+  position: relative;
   width: 100%;
-  height: 170px;
+  max-width: 1100px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg, #0b0b0b);
+  border: 1px solid var(--border, #333);
+  border-radius: 16px;
+  box-shadow: 0 25px 100px rgba(0,0,0,.5);
+  animation: havenModalIn .25s ease;
+}
+
+@keyframes havenModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.haven-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.haven-modal-close:hover {
+  background: white;
+  color: black;
+}
+
+.haven-modal-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.haven-gallery {
+  min-width: 0;
+  padding: 24px;
+  background: rgba(128,128,128,.06);
+  border-right: 1px solid var(--border, #333);
+}
+
+.haven-main-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #151515;
+}
+
+.haven-main-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: cover;
+}
+
+.haven-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.haven-gallery-arrow:hover {
+  background: white;
+  color: black;
+}
+
+#havenPrev {
+  left: 12px;
+}
+
+#havenNext {
+  right: 12px;
+}
+
+.haven-photo-counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 7px 11px;
   border-radius: 5px;
+  background: rgba(0,0,0,.7);
+  color: white;
+  font-family: var(--mono);
+  font-size: .7rem;
 }
 
-.haven-gallery img:first-child {
-  grid-column: span 2;
-  height: 260px;
+.haven-thumbnails {
+  display: flex;
+  gap: 9px;
+  margin-top: 13px;
+  overflow-x: auto;
+  padding-bottom: 6px;
 }
 
-@media (max-width: 500px) {
-  .haven-gallery img {
-    height: 125px;
+.haven-thumbnail {
+  flex: 0 0 85px;
+  height: 62px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  opacity: .55;
+  transition: .2s;
+}
+
+.haven-thumbnail img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.haven-thumbnail:hover {
+  opacity: .85;
+}
+
+.haven-thumbnail.active {
+  border-color: var(--text, white);
+  opacity: 1;
+}
+
+.haven-info {
+  padding: 55px 35px 35px;
+}
+
+.haven-info-label {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.haven-info h2 {
+  font-family: var(--display, "Clash Display", sans-serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  margin: 0 0 18px;
+}
+
+.haven-info-date {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+
+.haven-info-description {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: .98rem;
+}
+
+.haven-info-divider {
+  height: 1px;
+  background: var(--border, #333);
+  margin: 25px 0;
+}
+
+.haven-detail {
+  margin-bottom: 20px;
+}
+
+.haven-detail h4 {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: uppercase;
+  margin: 0 0 7px;
+}
+
+.haven-detail p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.haven-completed-tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 11px;
+  border: 1px solid rgba(120,210,140,.4);
+  border-radius: 5px;
+  color: #83d69a;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 800px) {
+  #havenModal {
+    padding: 12px;
   }
 
-  .haven-gallery img:first-child {
-    height: 200px;
+  .haven-modal-content {
+    max-height: 94vh;
+  }
+
+  .haven-modal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .haven-gallery {
+    padding: 15px;
+    border-right: none;
+    border-bottom: 1px solid var(--border, #333);
+  }
+
+  .haven-info {
+    padding: 25px 22px 30px;
+  }
+
+  .haven-main-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .haven-thumbnail {
+    flex-basis: 72px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 420px) {
+  #havenModal {
+    padding: 7px;
+  }
+
+  .haven-gallery {
+    padding: 10px;
+  }
+
+  .haven-info {
+    padding: 22px 17px;
   }
 }
 </style>
@@ -99,26 +378,21 @@
     <div class="grid">
 
       <!-- HAVEN VANCOUVER -->
-      <div class="card campfire-card reveal d1">
-
-        <div class="haven-gallery">
-          <img src="haven%201.jpg" alt="Haven Vancouver event">
-          <img src="haven%202.jpg" alt="Haven Vancouver participants">
-          <img src="haven%203.jpg" alt="Haven Vancouver game development">
-          <img src="haven%204.jpg" alt="Haven Vancouver attendees">
-          <img src="haven%205.jpg" alt="Haven Vancouver community">
-          <img src="haven%206.jpg" alt="Haven Vancouver organizers">
-          <img src="haven%207.jpg" alt="Haven Vancouver event activities">
-        </div>
-
+      <div
+        class="card campfire-card reveal d1 haven-clickable"
+        id="havenCard"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        aria-label="View Haven Vancouver event details"
+      >
+        <img class="campfire-photo" src="../haven.jpeg" alt="Haven Vancouver">
         <div class="flag">COMPLETED</div>
         <div class="icon">01</div>
         <h3>Haven Vancouver</h3>
-
         <p style="font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-bottom:.5rem">
           nov 14–15, 2026 · vancouver
         </p>
-
         <p>
           A free 24-hour game jam for high school students in Vancouver. Participants came together to build games from scratch, showcase their projects, and celebrate creativity through technology.
         </p>
@@ -175,6 +449,103 @@
 
 </main>
 
+<!-- ================================
+     HAVEN EVENT DETAILS WINDOW
+================================ -->
+
+<div
+  id="havenModal"
+  aria-hidden="true"
+>
+  <div
+    class="haven-modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="havenModalTitle"
+  >
+
+    <button
+      class="haven-modal-close"
+      id="havenClose"
+      type="button"
+      aria-label="Close event details"
+    >×</button>
+
+    <div class="haven-modal-layout">
+
+      <!-- PHOTO GALLERY -->
+      <div class="haven-gallery">
+
+        <div class="haven-main-photo">
+          <img id="havenMainImage" src="../haven%201.jpg" alt="Haven Vancouver event photo 1">
+
+          <button class="haven-gallery-arrow" id="havenPrev" type="button" aria-label="Previous photo">
+            ‹
+          </button>
+
+          <button class="haven-gallery-arrow" id="havenNext" type="button" aria-label="Next photo">
+            ›
+          </button>
+
+          <div class="haven-photo-counter" id="havenCounter">
+            1 / 7
+          </div>
+        </div>
+
+        <div class="haven-thumbnails" id="havenThumbnails"></div>
+
+      </div>
+
+      <!-- EVENT INFORMATION -->
+      <div class="haven-info">
+
+        <div class="haven-info-label">01 / completed event</div>
+
+        <h2 id="havenModalTitle">Haven Vancouver</h2>
+
+        <div class="haven-info-date">
+          nov 14–15, 2026 · vancouver
+        </div>
+
+        <p class="haven-info-description">
+          Haven Vancouver was a free 24-hour game jam for high school students in Vancouver. Participants came together to build games from scratch, showcase their projects, and celebrate creativity through technology.
+        </p>
+
+        <div class="haven-info-divider"></div>
+
+        <div class="haven-detail">
+          <h4>About the event</h4>
+          <p>
+            A gathering centered around creativity, technology, and bringing people together through game development.
+          </p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>What happened</h4>
+          <p>
+            Participants worked on their own game projects, connected with other students, and shared what they created.
+          </p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>Location</h4>
+          <p>Vancouver, British Columbia</p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>Event format</h4>
+          <p>Free 24-hour game jam</p>
+        </div>
+
+        <div class="haven-completed-tag">
+          EVENT COMPLETED
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="foot-inner">
     <div class="foot-path">
@@ -193,12 +564,20 @@
 </footer>
 
 <script>
+/* ================================
+   NAVIGATION
+================================ */
+
 const btn = document.getElementById('menuBtn');
 const links = document.getElementById('navLinks');
 
 btn.addEventListener('click', () => {
   links.classList.toggle('open');
 });
+
+/* ================================
+   SCROLL REVEAL
+================================ */
 
 const io = new IntersectionObserver(es => {
   es.forEach(e => {
@@ -213,6 +592,179 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 const mq = document.getElementById('marquee');
 if (mq) mq.innerHTML += mq.innerHTML;
+
+/* ================================
+   HAVEN GALLERY
+================================ */
+
+(function () {
+
+  const card = document.getElementById("havenCard");
+  const modal = document.getElementById("havenModal");
+  const closeButton = document.getElementById("havenClose");
+
+  const mainImage = document.getElementById("havenMainImage");
+  const counter = document.getElementById("havenCounter");
+  const thumbnails = document.getElementById("havenThumbnails");
+
+  const previousButton = document.getElementById("havenPrev");
+  const nextButton = document.getElementById("havenNext");
+
+  const photos = [
+    "../haven%201.jpg",
+    "../haven%202.jpg",
+    "../haven%203.jpg",
+    "../haven%204.jpg",
+    "../haven%205.jpg",
+    "../haven%206.jpg",
+    "../haven%207.jpg"
+  ];
+
+  let currentPhoto = 0;
+  let previousFocus = null;
+
+  /* CREATE THUMBNAILS */
+
+  photos.forEach((photo, index) => {
+
+    const thumbnail = document.createElement("button");
+
+    thumbnail.type = "button";
+    thumbnail.className = "haven-thumbnail";
+    thumbnail.setAttribute("aria-label", "View photo " + (index + 1));
+
+    const image = document.createElement("img");
+    image.src = photo;
+    image.alt = "Haven Vancouver photo " + (index + 1);
+    image.loading = "lazy";
+
+    thumbnail.appendChild(image);
+
+    thumbnail.addEventListener("click", () => {
+      showPhoto(index);
+    });
+
+    thumbnails.appendChild(thumbnail);
+
+  });
+
+  const thumbnailButtons = thumbnails.querySelectorAll(".haven-thumbnail");
+
+  /* CHANGE PHOTO */
+
+  function showPhoto(index) {
+
+    currentPhoto = (index + photos.length) % photos.length;
+
+    mainImage.src = photos[currentPhoto];
+    mainImage.alt = "Haven Vancouver event photo " + (currentPhoto + 1);
+
+    counter.textContent = (currentPhoto + 1) + " / " + photos.length;
+
+    thumbnailButtons.forEach((thumbnail, i) => {
+      thumbnail.classList.toggle("active", i === currentPhoto);
+      thumbnail.setAttribute("aria-pressed", i === currentPhoto ? "true" : "false");
+    });
+
+    thumbnailButtons[currentPhoto].scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest"
+    });
+
+  }
+
+  /* OPEN MODAL */
+
+  function openHaven() {
+
+    previousFocus = document.activeElement;
+
+    currentPhoto = 0;
+    showPhoto(0);
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+
+    closeButton.focus();
+
+  }
+
+  /* CLOSE MODAL */
+
+  function closeHaven() {
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
+
+    if (previousFocus) {
+      previousFocus.focus();
+    }
+
+  }
+
+  /* CARD CLICK AND KEYBOARD */
+
+  card.addEventListener("click", openHaven);
+
+  card.addEventListener("keydown", event => {
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openHaven();
+    }
+
+  });
+
+  /* GALLERY ARROWS */
+
+  previousButton.addEventListener("click", () => {
+    showPhoto(currentPhoto - 1);
+  });
+
+  nextButton.addEventListener("click", () => {
+    showPhoto(currentPhoto + 1);
+  });
+
+  /* CLOSE BUTTON */
+
+  closeButton.addEventListener("click", closeHaven);
+
+  /* CLICK OUTSIDE WINDOW */
+
+  modal.addEventListener("click", event => {
+
+    if (event.target === modal) {
+      closeHaven();
+    }
+
+  });
+
+  /* ESCAPE AND ARROW KEYS */
+
+  document.addEventListener("keydown", event => {
+
+    if (!modal.classList.contains("active")) return;
+
+    if (event.key === "Escape") {
+      closeHaven();
+    }
+
+    if (event.key === "ArrowLeft") {
+      showPhoto(currentPhoto - 1);
+    }
+
+    if (event.key === "ArrowRight") {
+      showPhoto(currentPhoto + 1);
+    }
+
+  });
+
+})();
 </script>
 
 <!-- THEME SWITCH -->
@@ -224,12 +776,14 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
 <script>
 (function () {
+
   const root = document.documentElement;
   const button = document.getElementById("themeSwitch");
 
   if (!button) return;
 
   function applyTheme(theme) {
+
     root.setAttribute("data-theme", theme);
 
     button.querySelector(".theme-icon").textContent =
@@ -242,6 +796,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
       "aria-label",
       "Switch to " + (theme === "dark" ? "light" : "dark") + " mode"
     );
+
   }
 
   let savedTheme = "dark";
@@ -253,6 +808,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
   applyTheme(savedTheme);
 
   button.addEventListener("click", function () {
+
     const nextTheme =
       root.getAttribute("data-theme") === "dark"
         ? "light"
@@ -263,7 +819,9 @@ if (mq) mq.innerHTML += mq.innerHTML;
     try {
       localStorage.setItem("poshkin-theme", nextTheme);
     } catch (error) {}
+
   });
+
 })();
 </script>
 
