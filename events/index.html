@@ -15,6 +15,40 @@
 
 <title>Poshkin - Events</title>
 <meta name="description" content="Past events from Fraser Hack Club — workshops, game jams, and Haven Vancouver.">
+
+<style>
+.haven-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.haven-gallery img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.haven-gallery img:first-child {
+  grid-column: span 2;
+  height: 260px;
+}
+
+@media (max-width: 500px) {
+  .haven-gallery img {
+    height: 125px;
+  }
+
+  .haven-gallery img:first-child {
+    height: 200px;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -67,13 +101,25 @@
 
       <!-- HAVEN VANCOUVER -->
       <div class="card campfire-card reveal d1">
-        <img class="campfire-photo" src="../haven.jpeg" alt="Haven Vancouver">
+
+        <div class="haven-gallery">
+          <img src="haven%201.jpg" alt="Haven Vancouver event">
+          <img src="haven%202.jpg" alt="Haven Vancouver participants">
+          <img src="haven%203.jpg" alt="Haven Vancouver game development">
+          <img src="haven%204.jpg" alt="Haven Vancouver attendees">
+          <img src="haven%205.jpg" alt="Haven Vancouver community">
+          <img src="haven%206.jpg" alt="Haven Vancouver organizers">
+          <img src="haven%207.jpg" alt="Haven Vancouver event activities">
+        </div>
+
         <div class="flag">COMPLETED</div>
         <div class="icon">01</div>
         <h3>Haven Vancouver</h3>
+
         <p style="font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-bottom:.5rem">
           nov 14–15, 2026 · la salle college vancouver
         </p>
+
         <p>
           A free 24-hour game jam for high school students in Vancouver. Participants came together to build games from scratch, showcase their projects, and celebrate creativity through technology.
         </p>
@@ -179,14 +225,12 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
 <script>
 (function () {
-
   const root = document.documentElement;
   const button = document.getElementById("themeSwitch");
 
   if (!button) return;
 
   function applyTheme(theme) {
-
     root.setAttribute("data-theme", theme);
 
     button.querySelector(".theme-icon").textContent =
@@ -199,7 +243,6 @@ if (mq) mq.innerHTML += mq.innerHTML;
       "aria-label",
       "Switch to " + (theme === "dark" ? "light" : "dark") + " mode"
     );
-
   }
 
   let savedTheme = "dark";
@@ -211,7 +254,6 @@ if (mq) mq.innerHTML += mq.innerHTML;
   applyTheme(savedTheme);
 
   button.addEventListener("click", function () {
-
     const nextTheme =
       root.getAttribute("data-theme") === "dark"
         ? "light"
@@ -222,9 +264,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
     try {
       localStorage.setItem("poshkin-theme", nextTheme);
     } catch (error) {}
-
   });
-
 })();
 </script>
 
