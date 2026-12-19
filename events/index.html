@@ -17,9 +17,9 @@
 <meta name="description" content="Past events from Fraser Hack Club — workshops, game jams, and Haven Vancouver.">
 
 <style>
-/* ================================
-   HAVEN CARD
-================================ */
+/* =================================
+   SHARED EVENT GALLERIES
+================================= */
 
 .haven-clickable {
   cursor: pointer;
@@ -30,11 +30,10 @@
   outline-offset: 5px;
 }
 
-/* ================================
-   HAVEN EVENT MODAL
-================================ */
+/* MODALS */
 
-#havenModal {
+#havenModal,
+#campfireModal {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -42,12 +41,13 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.82);
+  background: rgba(0,0,0,.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-#havenModal.active {
+#havenModal.active,
+#campfireModal.active {
   display: flex;
 }
 
@@ -57,8 +57,8 @@
   max-width: 1100px;
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--bg, #0b0b0b);
-  border: 1px solid var(--border, #333);
+  background: var(--bg,#0b0b0b);
+  border: 1px solid var(--border,#333);
   border-radius: 16px;
   box-shadow: 0 25px 100px rgba(0,0,0,.5);
   animation: havenModalIn .25s ease;
@@ -99,6 +99,8 @@
   color: black;
 }
 
+/* MODAL LAYOUT */
+
 .haven-modal-layout {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
@@ -108,8 +110,10 @@
   min-width: 0;
   padding: 24px;
   background: rgba(128,128,128,.06);
-  border-right: 1px solid var(--border, #333);
+  border-right: 1px solid var(--border,#333);
 }
+
+/* MAIN PHOTO */
 
 .haven-main-photo {
   position: relative;
@@ -126,6 +130,8 @@
   display: block;
   object-fit: cover;
 }
+
+/* GALLERY ARROWS */
 
 .haven-gallery-arrow {
   position: absolute;
@@ -150,13 +156,17 @@
   color: black;
 }
 
-#havenPrev {
+#havenPrev,
+#campfirePrev {
   left: 12px;
 }
 
-#havenNext {
+#havenNext,
+#campfireNext {
   right: 12px;
 }
+
+/* PHOTO COUNTER */
 
 .haven-photo-counter {
   position: absolute;
@@ -169,6 +179,8 @@
   font-family: var(--mono);
   font-size: .7rem;
 }
+
+/* THUMBNAILS */
 
 .haven-thumbnails {
   display: flex;
@@ -203,9 +215,11 @@
 }
 
 .haven-thumbnail.active {
-  border-color: var(--text, white);
+  border-color: var(--text,white);
   opacity: 1;
 }
+
+/* EVENT INFORMATION */
 
 .haven-info {
   padding: 55px 35px 35px;
@@ -221,8 +235,8 @@
 }
 
 .haven-info h2 {
-  font-family: var(--display, "Clash Display", sans-serif);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-family: var(--display,"Clash Display",sans-serif);
+  font-size: clamp(2rem,4vw,3rem);
   line-height: 1.05;
   margin: 0 0 18px;
 }
@@ -242,7 +256,7 @@
 
 .haven-info-divider {
   height: 1px;
-  background: var(--border, #333);
+  background: var(--border,#333);
   margin: 25px 0;
 }
 
@@ -276,12 +290,11 @@
   letter-spacing: .08em;
 }
 
-/* ================================
-   MOBILE
-================================ */
+/* MOBILE GALLERIES */
 
-@media (max-width: 800px) {
-  #havenModal {
+@media (max-width:800px) {
+  #havenModal,
+  #campfireModal {
     padding: 12px;
   }
 
@@ -296,7 +309,7 @@
   .haven-gallery {
     padding: 15px;
     border-right: none;
-    border-bottom: 1px solid var(--border, #333);
+    border-bottom: 1px solid var(--border,#333);
   }
 
   .haven-info {
@@ -313,8 +326,9 @@
   }
 }
 
-@media (max-width: 420px) {
-  #havenModal {
+@media (max-width:420px) {
+  #havenModal,
+  #campfireModal {
     padding: 7px;
   }
 
@@ -378,6 +392,7 @@
     <div class="grid">
 
       <!-- HAVEN VANCOUVER -->
+
       <div
         class="card campfire-card reveal d1 haven-clickable"
         id="havenCard"
@@ -399,7 +414,15 @@
       </div>
 
       <!-- CAMPFIRE VANCOUVER -->
-      <div class="card campfire-card reveal d2">
+
+      <div
+        class="card campfire-card reveal d2 haven-clickable"
+        id="campfireCard"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        aria-label="View Campfire Vancouver event details"
+      >
         <img class="campfire-photo" src="../campfire.jpeg" alt="Campfire Vancouver">
         <div class="flag">COMPLETED</div>
         <div class="icon">02</div>
@@ -412,7 +435,8 @@
         </p>
       </div>
 
-      <!-- LEARN TO BUILD A WEBSITE -->
+      <!-- SWIRL WORKSHOP -->
+
       <div class="card reveal d3">
         <div class="flag">COMPLETED</div>
         <div class="icon">03</div>
@@ -428,7 +452,8 @@
         </a>
       </div>
 
-      <!-- PERSONAL WEBSITE -->
+      <!-- BOBA DROPS WORKSHOP -->
+
       <div class="card reveal">
         <div class="flag">COMPLETED</div>
         <div class="icon">04</div>
@@ -449,54 +474,40 @@
 
 </main>
 
-<!-- ================================
-     HAVEN EVENT DETAILS WINDOW
-================================ -->
+<!-- =================================
+     HAVEN VANCOUVER MODAL
+================================= -->
 
-<div
-  id="havenModal"
-  aria-hidden="true"
->
-  <div
-    class="haven-modal-content"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="havenModalTitle"
-  >
+<div id="havenModal" aria-hidden="true">
 
-    <button
-      class="haven-modal-close"
-      id="havenClose"
-      type="button"
-      aria-label="Close event details"
-    >×</button>
+  <div class="haven-modal-content"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="havenModalTitle">
+
+    <button class="haven-modal-close" id="havenClose"
+            type="button" aria-label="Close event details">×</button>
 
     <div class="haven-modal-layout">
 
-      <!-- PHOTO GALLERY -->
       <div class="haven-gallery">
 
         <div class="haven-main-photo">
           <img id="havenMainImage" src="../haven%201.jpg" alt="Haven Vancouver event photo 1">
 
-          <button class="haven-gallery-arrow" id="havenPrev" type="button" aria-label="Previous photo">
-            ‹
-          </button>
+          <button class="haven-gallery-arrow" id="havenPrev"
+                  type="button" aria-label="Previous photo">‹</button>
 
-          <button class="haven-gallery-arrow" id="havenNext" type="button" aria-label="Next photo">
-            ›
-          </button>
+          <button class="haven-gallery-arrow" id="havenNext"
+                  type="button" aria-label="Next photo">›</button>
 
-          <div class="haven-photo-counter" id="havenCounter">
-            1 / 7
-          </div>
+          <div class="haven-photo-counter" id="havenCounter">1 / 7</div>
         </div>
 
         <div class="haven-thumbnails" id="havenThumbnails"></div>
 
       </div>
 
-      <!-- EVENT INFORMATION -->
       <div class="haven-info">
 
         <div class="haven-info-label">01 / completed event</div>
@@ -537,9 +548,88 @@
           <p>Free 24-hour game jam</p>
         </div>
 
-        <div class="haven-completed-tag">
-          EVENT COMPLETED
+        <div class="haven-completed-tag">EVENT COMPLETED</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================
+     CAMPFIRE VANCOUVER MODAL
+================================= -->
+
+<div id="campfireModal" aria-hidden="true">
+
+  <div class="haven-modal-content"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="campfireModalTitle">
+
+    <button class="haven-modal-close" id="campfireClose"
+            type="button" aria-label="Close event details">×</button>
+
+    <div class="haven-modal-layout">
+
+      <div class="haven-gallery">
+
+        <div class="haven-main-photo">
+          <img id="campfireMainImage" src="../campfire%201.jpg" alt="Campfire Vancouver event photo 1">
+
+          <button class="haven-gallery-arrow" id="campfirePrev"
+                  type="button" aria-label="Previous photo">‹</button>
+
+          <button class="haven-gallery-arrow" id="campfireNext"
+                  type="button" aria-label="Next photo">›</button>
+
+          <div class="haven-photo-counter" id="campfireCounter">1 / 7</div>
         </div>
+
+        <div class="haven-thumbnails" id="campfireThumbnails"></div>
+
+      </div>
+
+      <div class="haven-info">
+
+        <div class="haven-info-label">02 / completed event</div>
+
+        <h2 id="campfireModalTitle">Campfire Vancouver</h2>
+
+        <div class="haven-info-date">
+          feb 28 – mar 1, 2026 · vancouver
+        </div>
+
+        <p class="haven-info-description">
+          Campfire Vancouver was a free 24-hour game jam for middle and high school students, bringing together young creators to build games, learn new skills, and share their projects.
+        </p>
+
+        <div class="haven-info-divider"></div>
+
+        <div class="haven-detail">
+          <h4>About the event</h4>
+          <p>
+            Part of Hack Club's worldwide Campfire event, bringing students together through technology and game development.
+          </p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>What happened</h4>
+          <p>
+            Participants worked on their own games, attended workshops, connected with other students, and showcased their finished projects.
+          </p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>Location</h4>
+          <p>Vancouver, British Columbia</p>
+        </div>
+
+        <div class="haven-detail">
+          <h4>Event format</h4>
+          <p>Free 24-hour game jam</p>
+        </div>
+
+        <div class="haven-completed-tag">EVENT COMPLETED</div>
 
       </div>
     </div>
@@ -548,6 +638,7 @@
 
 <footer>
   <div class="foot-inner">
+
     <div class="foot-path">
       <b>➜</b> ~/poshkin $ ls pages/ <span style="color:var(--muted)">→</span>
       <a href="../" style="color:var(--muted);text-decoration:none">index</a> ·
@@ -560,13 +651,14 @@
       <span class="sig-label">Designed &amp; Built By</span>
       <span class="sig-name">Poshkin Omer</span>
     </div>
+
   </div>
 </footer>
 
 <script>
-/* ================================
+/* =================================
    NAVIGATION
-================================ */
+================================= */
 
 const btn = document.getElementById('menuBtn');
 const links = document.getElementById('navLinks');
@@ -575,9 +667,9 @@ btn.addEventListener('click', () => {
   links.classList.toggle('open');
 });
 
-/* ================================
+/* =================================
    SCROLL REVEAL
-================================ */
+================================= */
 
 const io = new IntersectionObserver(es => {
   es.forEach(e => {
@@ -593,32 +685,24 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 const mq = document.getElementById('marquee');
 if (mq) mq.innerHTML += mq.innerHTML;
 
-/* ================================
-   HAVEN GALLERY
-================================ */
+/* =================================
+   REUSABLE EVENT GALLERY
+================================= */
 
-(function () {
+function createGallery(config) {
 
-  const card = document.getElementById("havenCard");
-  const modal = document.getElementById("havenModal");
-  const closeButton = document.getElementById("havenClose");
+  const card = document.getElementById(config.card);
+  const modal = document.getElementById(config.modal);
+  const closeButton = document.getElementById(config.close);
 
-  const mainImage = document.getElementById("havenMainImage");
-  const counter = document.getElementById("havenCounter");
-  const thumbnails = document.getElementById("havenThumbnails");
+  const mainImage = document.getElementById(config.image);
+  const counter = document.getElementById(config.counter);
+  const thumbnails = document.getElementById(config.thumbnails);
 
-  const previousButton = document.getElementById("havenPrev");
-  const nextButton = document.getElementById("havenNext");
+  const previousButton = document.getElementById(config.previous);
+  const nextButton = document.getElementById(config.next);
 
-  const photos = [
-    "../haven%201.jpg",
-    "../haven%202.jpg",
-    "../haven%203.jpg",
-    "../haven%204.jpg",
-    "../haven%205.jpg",
-    "../haven%206.jpg",
-    "../haven%207.jpg"
-  ];
+  const photos = config.photos;
 
   let currentPhoto = 0;
   let previousFocus = null;
@@ -635,7 +719,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
     const image = document.createElement("img");
     image.src = photo;
-    image.alt = "Haven Vancouver photo " + (index + 1);
+    image.alt = config.name + " photo " + (index + 1);
     image.loading = "lazy";
 
     thumbnail.appendChild(image);
@@ -657,13 +741,19 @@ if (mq) mq.innerHTML += mq.innerHTML;
     currentPhoto = (index + photos.length) % photos.length;
 
     mainImage.src = photos[currentPhoto];
-    mainImage.alt = "Haven Vancouver event photo " + (currentPhoto + 1);
+    mainImage.alt = config.name + " event photo " + (currentPhoto + 1);
 
     counter.textContent = (currentPhoto + 1) + " / " + photos.length;
 
     thumbnailButtons.forEach((thumbnail, i) => {
+
       thumbnail.classList.toggle("active", i === currentPhoto);
-      thumbnail.setAttribute("aria-pressed", i === currentPhoto ? "true" : "false");
+
+      thumbnail.setAttribute(
+        "aria-pressed",
+        i === currentPhoto ? "true" : "false"
+      );
+
     });
 
     thumbnailButtons[currentPhoto].scrollIntoView({
@@ -676,7 +766,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
   /* OPEN MODAL */
 
-  function openHaven() {
+  function openModal() {
 
     previousFocus = document.activeElement;
 
@@ -694,7 +784,7 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
   /* CLOSE MODAL */
 
-  function closeHaven() {
+  function closeModal() {
 
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
@@ -707,15 +797,19 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
   }
 
-  /* CARD CLICK AND KEYBOARD */
+  /* CARD CLICK */
 
-  card.addEventListener("click", openHaven);
+  card.addEventListener("click", openModal);
+
+  /* CARD KEYBOARD */
 
   card.addEventListener("keydown", event => {
 
     if (event.key === "Enter" || event.key === " ") {
+
       event.preventDefault();
-      openHaven();
+      openModal();
+
     }
 
   });
@@ -732,26 +826,26 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
   /* CLOSE BUTTON */
 
-  closeButton.addEventListener("click", closeHaven);
+  closeButton.addEventListener("click", closeModal);
 
-  /* CLICK OUTSIDE WINDOW */
+  /* CLICK OUTSIDE */
 
   modal.addEventListener("click", event => {
 
     if (event.target === modal) {
-      closeHaven();
+      closeModal();
     }
 
   });
 
-  /* ESCAPE AND ARROW KEYS */
+  /* KEYBOARD CONTROLS */
 
   document.addEventListener("keydown", event => {
 
     if (!modal.classList.contains("active")) return;
 
     if (event.key === "Escape") {
-      closeHaven();
+      closeModal();
     }
 
     if (event.key === "ArrowLeft") {
@@ -764,7 +858,69 @@ if (mq) mq.innerHTML += mq.innerHTML;
 
   });
 
-})();
+}
+
+/* =================================
+   HAVEN GALLERY
+================================= */
+
+createGallery({
+
+  name: "Haven Vancouver",
+
+  card: "havenCard",
+  modal: "havenModal",
+  close: "havenClose",
+
+  image: "havenMainImage",
+  counter: "havenCounter",
+  thumbnails: "havenThumbnails",
+
+  previous: "havenPrev",
+  next: "havenNext",
+
+  photos: [
+    "../haven%201.jpg",
+    "../haven%202.jpg",
+    "../haven%203.jpg",
+    "../haven%204.jpg",
+    "../haven%205.jpg",
+    "../haven%206.jpg",
+    "../haven%207.jpg"
+  ]
+
+});
+
+/* =================================
+   CAMPFIRE GALLERY
+================================= */
+
+createGallery({
+
+  name: "Campfire Vancouver",
+
+  card: "campfireCard",
+  modal: "campfireModal",
+  close: "campfireClose",
+
+  image: "campfireMainImage",
+  counter: "campfireCounter",
+  thumbnails: "campfireThumbnails",
+
+  previous: "campfirePrev",
+  next: "campfireNext",
+
+  photos: [
+    "../campfire%201.jpg",
+    "../campfire%202.jpg",
+    "../campfire%203.jpg",
+    "../campfire%204.jpg",
+    "../campfire%205.jpg",
+    "../campfire%206.jpg",
+    "../campfire%207.jpg"
+  ]
+
+});
 </script>
 
 <!-- THEME SWITCH -->
