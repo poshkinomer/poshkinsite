@@ -515,6 +515,78 @@ button:disabled {
 
 .signout:hover { color:white; }
 
+/* ACCOUNT MENU */
+
+.account-menu {
+  position: relative;
+}
+
+.account-button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #111;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.account-button:hover {
+  background: #222;
+}
+
+.account-dropdown {
+  display: none;
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 260px;
+  padding: 18px;
+  background: #151515;
+  border: 1px solid var(--border);
+  z-index: 999;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  color: var(--text);
+}
+
+.account-dropdown.show {
+  display: block;
+}
+
+.account-heading {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin-bottom: 18px;
+}
+
+.account-label {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.account-email {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.account-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 15px 0;
+}
+
+.account-role {
+  color: var(--green);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: bold;
+}
+
 /* MOBILE */
 
 .mobile-back {
@@ -610,6 +682,27 @@ button:disabled {
       <div class="status">
         <span class="status-dot"></span>
         online
+
+        <div class="account-menu">
+          <button class="account-button" id="accountBtn" type="button"
+                  title="Account details" aria-label="Account details"
+                  aria-expanded="false">
+            <span aria-hidden="true">♙</span>
+          </button>
+
+          <div class="account-dropdown" id="accountDropdown">
+            <div class="account-heading">ACCOUNT</div>
+
+            <div class="account-label">EMAIL</div>
+            <div class="account-email" id="accountEmail">Loading...</div>
+
+            <div class="account-divider"></div>
+
+            <div class="account-label">ROLE</div>
+            <div class="account-role" id="accountRole">Loading...</div>
+          </div>
+        </div>
+
         <button class="signout" id="signoutBtn">logout</button>
       </div>
 
@@ -774,6 +867,11 @@ const chatEndedBar = $("chatEndedBar");
 const signoutBtn = $("signoutBtn");
 const mobileBack = $("mobileBack");
 
+const accountBtn = $("accountBtn");
+const accountDropdown = $("accountDropdown");
+const accountEmail = $("accountEmail");
+const accountRole = $("accountRole");
+
 const quickReplyButtons =
   document.querySelectorAll(".quick-reply");
 
@@ -784,6 +882,7 @@ let bannedVisitors = new Map();
 let selectedConversation = null;
 let realtimeChannel = null;
 let loggedIn = false;
+let isOwner = false;
 
 /* LOGIN */
 
@@ -872,6 +971,52 @@ async function verifyAdmin() {
     throw new Error("Not authorized");
   }
 
+  const { data: ownerData, error: ownerError } =
+    await supabaseClient.rpc("is_owner");
+
+  if (ownerError) {
+    console.error("Owner verification error:", ownerError);
+    throw new Error("Could not verify admin role");
+  }
+
+  isOwner = ownerData === true;
+  applyRolePermissions();
+  await loadAccountInfo();
+
+}
+
+async function loadAccountInfo() {
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+    accountEmail.textContent = "Unavailable";
+    accountRole.textContent = "Unknown";
+    return;
+  }
+
+  accountEmail.textContent = data.user.email || "Unknown";
+  accountRole.textContent = isOwner ? "OWNER" : "ADMIN";
+}
+
+accountBtn.addEventListener("click", () => {
+  const isOpen = accountDropdown.classList.toggle("show");
+  accountBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("click", event => {
+  if (
+    !accountBtn.contains(event.target) &&
+    !accountDropdown.contains(event.target)
+  ) {
+    accountDropdown.classList.remove("show");
+    accountBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
+function applyRolePermissions() {
+  // Regular admins can reply and end chats, but cannot ban or delete.
+  banVisitorBtn.hidden = !isOwner;
+  deleteChatBtn.hidden = !isOwner;
 }
 
 /* LOGOUT */
@@ -886,6 +1031,12 @@ signoutBtn.addEventListener("click", async () => {
   await supabaseClient.auth.signOut();
 
   loggedIn = false;
+  isOwner = false;
+  applyRolePermissions();
+  accountEmail.textContent = "Signed out";
+  accountRole.textContent = "—";
+  accountDropdown.classList.remove("show");
+  accountBtn.setAttribute("aria-expanded", "false");
   conversations = [];
   selectedConversation = null;
 
@@ -938,6 +1089,11 @@ function updateBanButton() {
 }
 
 banVisitorBtn.addEventListener("click", async () => {
+
+  if (!isOwner) {
+    alert("Only the owner can ban or unban visitors.");
+    return;
+  }
 
   if (!selectedConversation ||
       !selectedConversation.visitor_id) return;
@@ -1127,18 +1283,22 @@ function renderConversations() {
         badge.textContent = "OPEN";
       }
 
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete-small";
-      deleteButton.type = "button";
-      deleteButton.textContent = "🗑";
-      deleteButton.title = "Delete chat";
+      if (isOwner) {
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-small";
+        deleteButton.type = "button";
+        deleteButton.textContent = "🗑";
+        deleteButton.title = "Delete chat";
 
-      deleteButton.addEventListener("click", event => {
-        event.stopPropagation();
-        deleteConversation(conversation.id);
-      });
+        deleteButton.addEventListener("click", event => {
+          event.stopPropagation();
+          deleteConversation(conversation.id);
+        });
 
-      item.append(top, preview, badge, deleteButton);
+        item.append(top, preview, badge, deleteButton);
+      } else {
+        item.append(top, preview, badge);
+      }
 
       item.addEventListener("click", () => {
         openConversation(conversation);
@@ -1174,7 +1334,8 @@ async function openConversation(conversation) {
     : (ended ? "Chat ended" : "Live conversation");
 
   endChatBtn.disabled = ended;
-  deleteChatBtn.disabled = false;
+  deleteChatBtn.hidden = !isOwner;
+  deleteChatBtn.disabled = !isOwner;
 
   messageInput.disabled = ended;
   sendBtn.disabled = ended;
@@ -1429,6 +1590,11 @@ function updateChatEndedUI() {
 
 deleteChatBtn.addEventListener("click", async () => {
 
+  if (!isOwner) {
+    alert("Only the owner can delete conversations.");
+    return;
+  }
+
   if (!selectedConversation) return;
 
   await deleteConversation(selectedConversation.id);
@@ -1436,6 +1602,11 @@ deleteChatBtn.addEventListener("click", async () => {
 });
 
 async function deleteConversation(conversationId) {
+
+  if (!isOwner) {
+    alert("Only the owner can delete conversations.");
+    return;
+  }
 
   if (!confirm(
     "Delete this entire chat? This will permanently delete the conversation and its messages."
