@@ -18,7 +18,7 @@
 
 <style>
 /* ==========================================
-   HUMAN LIVE CHAT
+   UNIFIED AI + HUMAN CHAT
 ========================================== */
 
 #chatButton {
@@ -29,22 +29,26 @@
   height:58px;
   border:1px solid rgba(255,255,255,.16);
   border-radius:50%;
-  background:#111;
+  background:#183c2b;
   color:#fff;
   cursor:pointer;
   z-index:9998;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:24px;
+  font-size:25px;
   box-shadow:0 10px 35px rgba(0,0,0,.35);
   transition:.2s ease;
 }
+
 #chatButton:hover {
   transform:translateY(-3px);
-  background:#191919;
+  background:#24543d;
 }
-#chatButton.active { transform:rotate(90deg); }
+
+#chatButton.active {
+  transform:rotate(45deg);
+}
 
 #chatPanel {
   position:fixed;
@@ -59,61 +63,94 @@
   z-index:9997;
   display:flex;
   flex-direction:column;
-  transform:translateX(calc(100% + 40px));
+  transform:translateY(15px);
   opacity:0;
   pointer-events:none;
-  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s;
+  visibility:hidden;
+  transition:transform .25s ease,opacity .2s ease,visibility .2s;
 }
+
 #chatPanel.open {
-  transform:translateX(0);
+  transform:translateY(0);
   opacity:1;
   pointer-events:auto;
+  visibility:visible;
 }
 
 .chat-header {
-  padding:18px;
+  padding:16px 18px;
   border-bottom:1px solid rgba(255,255,255,.09);
   display:flex;
   align-items:center;
   justify-content:space-between;
 }
-.chat-title {
-  font-family:"JetBrains Mono",monospace;
-  font-size:.85rem;
-  letter-spacing:.05em;
-}
-.chat-status {
+
+.chat-heading {
   display:flex;
   align-items:center;
-  gap:7px;
-  color:#8d8d8d;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.68rem;
+  gap:11px;
 }
-.chat-status-dot {
-  width:7px;
-  height:7px;
+
+.chat-avatar {
+  width:37px;
+  height:37px;
   border-radius:50%;
-  background:#6dff8b;
-  box-shadow:0 0 9px rgba(109,255,139,.6);
+  display:grid;
+  place-items:center;
+  background:#183c2b;
+  color:#fff;
+  font-size:20px;
 }
-.chat-status.ended { color:#888; }
-.chat-status.ended .chat-status-dot {
-  background:#777;
-  box-shadow:none;
+
+.chat-title {
+  font-family:"JetBrains Mono",monospace;
+  font-size:.82rem;
+  font-weight:700;
+}
+
+.chat-status {
+  margin-top:4px;
+  color:#80d99b;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.58rem;
+  letter-spacing:.04em;
+}
+
+.chat-status.human {
+  color:#e8c47c;
+}
+
+.chat-status.ended {
+  color:#888;
+}
+
+#chatClose {
+  width:32px;
+  height:32px;
+  border:1px solid rgba(255,255,255,.12);
+  background:transparent;
+  color:inherit;
+  font-size:22px;
+  cursor:pointer;
+}
+
+#chatClose:hover {
+  background:rgba(255,255,255,.08);
 }
 
 #chatIntro {
   padding:18px;
   border-bottom:1px solid rgba(255,255,255,.08);
 }
+
 #chatIntro p {
   margin:0 0 12px;
-  color:#8c8c8c;
+  color:#999;
   font-family:"JetBrains Mono",monospace;
   font-size:.68rem;
   line-height:1.6;
 }
+
 #chatName {
   width:100%;
   box-sizing:border-box;
@@ -125,17 +162,25 @@
   font-size:.72rem;
   outline:none;
 }
-#chatName:focus,#chatInput:focus {
-  border-color:rgba(255,255,255,.3);
+
+#chatName:focus,
+#chatInput:focus {
+  border-color:rgba(255,255,255,.35);
 }
-#chatName::placeholder { color:#666; }
+
+#chatName::placeholder {
+  color:#666;
+}
+
 .chat-fine-print {
   margin:8px 0 0!important;
-  color:#666!important;
+  color:#777!important;
   font-size:.58rem!important;
 }
 
-#startChatButton,#newChatButton {
+#startChatButton,
+#newChatButton,
+#requestHumanButton {
   width:100%;
   margin-top:10px;
   padding:10px 12px;
@@ -147,302 +192,30 @@
   font-size:.7rem;
   font-weight:700;
 }
+
 #newChatButton {
   width:calc(100% - 24px);
   margin:12px;
 }
-#startChatButton:hover,#newChatButton:hover { background:#fff; }
+
+#requestHumanButton {
+  width:calc(100% - 24px);
+  margin:0 12px 10px;
+  background:transparent;
+  color:#e8c47c;
+  border-color:rgba(232,196,124,.3);
+}
+
+#startChatButton:hover,
+#newChatButton:hover {
+  background:#fff;
+}
+
+#requestHumanButton:hover {
+  background:rgba(232,196,124,.08);
+}
 
 #chatMessages {
-  flex:1;
-  overflow-y:auto;
-  padding:18px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  scrollbar-width:thin;
-}
-.chat-message {
-  max-width:82%;
-  padding:10px 12px;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.75rem;
-  line-height:1.55;
-  overflow-wrap:anywhere;
-}
-.chat-message.visitor {
-  align-self:flex-end;
-  background:#ededed;
-  color:#0a0a0a;
-}
-.chat-message.admin {
-  align-self:flex-start;
-  background:#181818;
-  color:#eee;
-  border:1px solid rgba(255,255,255,.08);
-}
-.chat-message-time {
-  margin-top:5px;
-  font-size:.58rem;
-  opacity:.5;
-}
-.chat-empty {
-  margin:auto;
-  text-align:center;
-  color:#666;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.7rem;
-  line-height:1.7;
-}
-
-#endVisitorChatButton {
-  display:none;
-  width:calc(100% - 24px);
-  margin:0 12px 12px;
-  padding:9px 12px;
-  border:1px solid rgba(255,110,110,.35);
-  background:transparent;
-  color:#ff9b9b;
-  cursor:pointer;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.65rem;
-  transition:.2s ease;
-}
-#endVisitorChatButton:hover {
-  background:rgba(255,90,90,.09);
-  border-color:rgba(255,110,110,.65);
-}
-#endVisitorChatButton:disabled {
-  opacity:.4;
-  cursor:not-allowed;
-}
-
-#chatEndedNotice {
-  display:none;
-  padding:13px 16px;
-  border-top:1px solid rgba(255,255,255,.08);
-  color:#888;
-  text-align:center;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.62rem;
-  line-height:1.5;
-}
-#chatEndedNotice.visible { display:block; }
-
-#chatComposer {
-  padding:12px;
-  border-top:1px solid rgba(255,255,255,.09);
-  display:flex;
-  gap:8px;
-}
-#chatInput {
-  flex:1;
-  min-width:0;
-  resize:none;
-  height:42px;
-  box-sizing:border-box;
-  padding:11px;
-  background:#111;
-  border:1px solid rgba(255,255,255,.12);
-  color:#fff;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.72rem;
-  outline:none;
-}
-#chatSend {
-  width:48px;
-  border:1px solid rgba(255,255,255,.15);
-  background:#eee;
-  color:#080808;
-  cursor:pointer;
-  font-family:"JetBrains Mono",monospace;
-  font-weight:700;
-}
-#chatSend:disabled,#chatInput:disabled,
-#startChatButton:disabled,#newChatButton:disabled {
-  opacity:.4;
-  cursor:not-allowed;
-}
-
-/* HUMAN CHAT LIGHT MODE */
-
-:root[data-theme="light"] #chatPanel {
-  background:#fff;
-  color:#171717;
-  border-color:#d0d0d0;
-  box-shadow:0 25px 70px rgba(0,0,0,.2);
-}
-:root[data-theme="light"] #chatButton {
-  background:#fff;
-  color:#171717;
-  border-color:#c8c8c8;
-  box-shadow:0 10px 35px rgba(0,0,0,.18);
-}
-:root[data-theme="light"] #chatButton:hover { background:#eee; }
-:root[data-theme="light"] .chat-header {
-  background:#fff;
-  border-bottom-color:#e0e0e0;
-}
-:root[data-theme="light"] .chat-title { color:#171717; }
-:root[data-theme="light"] .chat-status { color:#777; }
-:root[data-theme="light"] .chat-status.ended { color:#888; }
-:root[data-theme="light"] #chatIntro {
-  background:#fff;
-  border-bottom-color:#e0e0e0;
-}
-:root[data-theme="light"] #chatIntro p { color:#555; }
-:root[data-theme="light"] .chat-fine-print { color:#777!important; }
-:root[data-theme="light"] #chatName,
-:root[data-theme="light"] #chatInput {
-  background:#f5f5f5;
-  color:#171717;
-  border-color:#d0d0d0;
-}
-:root[data-theme="light"] #chatName::placeholder,
-:root[data-theme="light"] #chatInput::placeholder { color:#888; }
-:root[data-theme="light"] #chatName:focus,
-:root[data-theme="light"] #chatInput:focus { border-color:#777; }
-:root[data-theme="light"] #startChatButton,
-:root[data-theme="light"] #newChatButton,
-:root[data-theme="light"] #chatSend {
-  background:#e8edf5;
-  color:#171717;
-  border-color:#c8c8c8;
-}
-:root[data-theme="light"] #startChatButton:hover,
-:root[data-theme="light"] #newChatButton:hover,
-:root[data-theme="light"] #chatSend:hover { background:#dce6f0; }
-:root[data-theme="light"] #chatMessages { background:#fff; }
-:root[data-theme="light"] .chat-message.visitor {
-  background:#dce6f0;
-  color:#171717;
-}
-:root[data-theme="light"] .chat-message.admin {
-  background:#f0f0f0;
-  color:#171717;
-  border-color:#e0e0e0;
-}
-:root[data-theme="light"] .chat-message-time { color:#555; }
-:root[data-theme="light"] .chat-empty { color:#777; }
-:root[data-theme="light"] #chatEndedNotice {
-  background:#fff;
-  color:#666;
-  border-top-color:#e0e0e0;
-}
-:root[data-theme="light"] #chatComposer {
-  background:#fff;
-  border-top-color:#e0e0e0;
-}
-:root[data-theme="light"] #endVisitorChatButton {
-  color:#bd4444;
-  border-color:rgba(189,68,68,.4);
-}
-:root[data-theme="light"] #endVisitorChatButton:hover {
-  background:rgba(189,68,68,.08);
-  border-color:rgba(189,68,68,.7);
-}
-
-/* ==========================================
-   POSHKIN AI CHAT
-========================================== */
-
-#aiButton {
-  position:fixed;
-  right:94px;
-  bottom:24px;
-  width:58px;
-  height:58px;
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:50%;
-  background:#183c2b;
-  color:#fff;
-  cursor:pointer;
-  z-index:9998;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:27px;
-  box-shadow:0 10px 35px rgba(0,0,0,.35);
-  transition:transform .2s ease,background .2s ease;
-}
-#aiButton:hover {
-  transform:translateY(-3px);
-  background:#24543d;
-}
-#aiButton.active { transform:rotate(45deg); }
-
-#aiPanel {
-  position:fixed;
-  right:24px;
-  bottom:94px;
-  width:min(390px,calc(100vw - 32px));
-  height:min(620px,calc(100vh - 125px));
-  background:#0b0b0b;
-  color:#f2f2f2;
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 25px 70px rgba(0,0,0,.55);
-  z-index:9996;
-  display:flex;
-  flex-direction:column;
-  transform:translateY(15px);
-  opacity:0;
-  pointer-events:none;
-  visibility:hidden;
-  transition:transform .25s ease,opacity .2s ease,visibility .2s;
-}
-#aiPanel.open {
-  transform:translateY(0);
-  opacity:1;
-  pointer-events:auto;
-  visibility:visible;
-}
-
-.ai-header {
-  padding:16px 18px;
-  border-bottom:1px solid rgba(255,255,255,.09);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.ai-heading {
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-.ai-avatar {
-  width:37px;
-  height:37px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:#183c2b;
-  color:#fff;
-  font-size:20px;
-}
-.ai-name {
-  font-family:"JetBrains Mono",monospace;
-  font-size:.82rem;
-  font-weight:700;
-}
-.ai-online {
-  margin-top:3px;
-  color:#80d99b;
-  font-family:"JetBrains Mono",monospace;
-  font-size:.58rem;
-  letter-spacing:.06em;
-}
-#aiClose {
-  width:32px;
-  height:32px;
-  border:1px solid rgba(255,255,255,.12);
-  background:transparent;
-  color:inherit;
-  font-size:22px;
-  cursor:pointer;
-}
-#aiClose:hover { background:rgba(255,255,255,.08); }
-
-#aiMessages {
   flex:1;
   min-height:0;
   overflow-y:auto;
@@ -450,41 +223,93 @@
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:11px;
+  gap:10px;
   scrollbar-width:thin;
 }
-.ai-message {
-  max-width:88%;
-  padding:11px 13px;
+
+.chat-message {
+  max-width:85%;
+  padding:10px 12px;
   font-family:"JetBrains Mono",monospace;
   font-size:.72rem;
-  line-height:1.65;
-  white-space:pre-wrap;
+  line-height:1.6;
   overflow-wrap:anywhere;
+  white-space:pre-wrap;
 }
-.ai-message.bot {
+
+.chat-message.visitor {
+  align-self:flex-end;
+  background:#dce6f0;
+  color:#171717;
+}
+
+.chat-message.ai {
+  align-self:flex-start;
+  background:#183c2b;
+  color:#eee;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.chat-message.admin {
   align-self:flex-start;
   background:#181818;
   color:#eee;
   border:1px solid rgba(255,255,255,.08);
 }
-.ai-message.user {
-  align-self:flex-end;
-  background:#dce6f0;
-  color:#171717;
-}
-.ai-message.typing {
-  opacity:.65;
-  font-style:italic;
+
+.chat-message.system {
+  align-self:center;
+  max-width:95%;
+  background:transparent;
+  color:#999;
+  text-align:center;
+  font-size:.65rem;
 }
 
-#aiComposer {
-  display:flex;
-  gap:8px;
+.chat-message-time {
+  margin-top:5px;
+  font-size:.56rem;
+  opacity:.55;
+}
+
+.chat-message-label {
+  margin-bottom:5px;
+  font-size:.58rem;
+  opacity:.65;
+}
+
+.chat-empty {
+  margin:auto;
+  text-align:center;
+  color:#777;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.68rem;
+  line-height:1.7;
+}
+
+#chatEndedNotice {
+  display:none;
+  padding:13px 16px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#999;
+  text-align:center;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.62rem;
+  line-height:1.5;
+}
+
+#chatEndedNotice.visible {
+  display:block;
+}
+
+#chatComposer {
   padding:12px;
   border-top:1px solid rgba(255,255,255,.09);
+  display:flex;
+  gap:8px;
 }
-#aiInput {
+
+#chatInput {
   flex:1;
   min-width:0;
   resize:none;
@@ -499,9 +324,12 @@
   font-size:.72rem;
   outline:none;
 }
-#aiInput::placeholder { color:#777; }
-#aiInput:focus { border-color:rgba(255,255,255,.35); }
-#aiSend {
+
+#chatInput::placeholder {
+  color:#777;
+}
+
+#chatSend {
   width:46px;
   flex:0 0 46px;
   border:1px solid rgba(255,255,255,.15);
@@ -512,12 +340,21 @@
   font-size:1rem;
   font-weight:700;
 }
-#aiSend:hover { background:#fff; }
-#aiSend:disabled,#aiInput:disabled {
-  opacity:.45;
+
+#chatSend:hover {
+  background:#fff;
+}
+
+#chatSend:disabled,
+#chatInput:disabled,
+#startChatButton:disabled,
+#newChatButton:disabled,
+#requestHumanButton:disabled {
+  opacity:.4;
   cursor:not-allowed;
 }
-.ai-disclaimer {
+
+.chat-disclaimer {
   padding:0 12px 11px;
   color:#777;
   text-align:center;
@@ -525,68 +362,136 @@
   font-size:.56rem;
 }
 
-/* AI CHAT LIGHT MODE */
+#endVisitorChatButton {
+  display:none;
+  width:calc(100% - 24px);
+  margin:0 12px 12px;
+  padding:9px 12px;
+  border:1px solid rgba(255,110,110,.35);
+  background:transparent;
+  color:#ff9b9b;
+  cursor:pointer;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.65rem;
+}
 
-:root[data-theme="light"] #aiPanel {
+#endVisitorChatButton:hover {
+  background:rgba(255,90,90,.09);
+}
+
+#endVisitorChatButton:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+/* LIGHT MODE */
+
+:root[data-theme="light"] #chatPanel {
   background:#fff;
   color:#171717;
   border-color:#d0d0d0;
   box-shadow:0 25px 70px rgba(0,0,0,.2);
 }
-:root[data-theme="light"] #aiButton {
+
+:root[data-theme="light"] #chatButton {
   background:#183c2b;
   color:#fff;
   border-color:#315a42;
 }
-:root[data-theme="light"] #aiButton:hover { background:#24543d; }
-:root[data-theme="light"] .ai-header {
+
+:root[data-theme="light"] #chatButton:hover {
+  background:#24543d;
+}
+
+:root[data-theme="light"] .chat-header,
+:root[data-theme="light"] #chatIntro,
+:root[data-theme="light"] #chatMessages,
+:root[data-theme="light"] #chatComposer {
   background:#fff;
-  border-bottom-color:#e0e0e0;
 }
-:root[data-theme="light"] .ai-avatar {
-  background:#183c2b;
-  color:#fff;
-}
-:root[data-theme="light"] .ai-name { color:#171717; }
-:root[data-theme="light"] .ai-online { color:#278044; }
-:root[data-theme="light"] #aiClose {
-  color:#171717;
-  border-color:#ddd;
-}
-:root[data-theme="light"] #aiClose:hover { background:#eee; }
-:root[data-theme="light"] #aiMessages { background:#fff; }
-:root[data-theme="light"] .ai-message.bot {
-  background:#f0f0f0;
-  color:#171717;
+
+:root[data-theme="light"] .chat-header,
+:root[data-theme="light"] #chatIntro,
+:root[data-theme="light"] #chatComposer {
   border-color:#e0e0e0;
 }
-:root[data-theme="light"] .ai-message.user {
-  background:#dce6f0;
+
+:root[data-theme="light"] .chat-title {
   color:#171717;
 }
-:root[data-theme="light"] #aiComposer {
-  background:#fff;
-  border-top-color:#e0e0e0;
+
+:root[data-theme="light"] #chatIntro p {
+  color:#555;
 }
-:root[data-theme="light"] #aiInput {
+
+:root[data-theme="light"] .chat-fine-print {
+  color:#777!important;
+}
+
+:root[data-theme="light"] #chatName,
+:root[data-theme="light"] #chatInput {
   background:#f5f5f5;
   color:#171717;
   border-color:#d0d0d0;
 }
-:root[data-theme="light"] #aiInput::placeholder { color:#888; }
-:root[data-theme="light"] #aiInput:focus { border-color:#777; }
-:root[data-theme="light"] #aiSend {
-  background:#dce6f0;
+
+:root[data-theme="light"] #chatName::placeholder,
+:root[data-theme="light"] #chatInput::placeholder {
+  color:#888;
+}
+
+:root[data-theme="light"] #startChatButton,
+:root[data-theme="light"] #newChatButton,
+:root[data-theme="light"] #chatSend {
+  background:#e8edf5;
   color:#171717;
   border-color:#c8c8c8;
 }
-:root[data-theme="light"] #aiSend:hover { background:#cbd9e8; }
-:root[data-theme="light"] .ai-disclaimer { color:#777; }
+
+:root[data-theme="light"] #requestHumanButton {
+  color:#89621d;
+  border-color:#d8c49b;
+}
+
+:root[data-theme="light"] .chat-message.ai {
+  background:#e7f1e9;
+  color:#173d27;
+  border-color:#d0e2d4;
+}
+
+:root[data-theme="light"] .chat-message.admin {
+  background:#f0f0f0;
+  color:#171717;
+  border-color:#e0e0e0;
+}
+
+:root[data-theme="light"] .chat-message.visitor {
+  background:#dce6f0;
+  color:#171717;
+}
+
+:root[data-theme="light"] .chat-message.system,
+:root[data-theme="light"] .chat-empty {
+  color:#777;
+}
+
+:root[data-theme="light"] .chat-message-time {
+  color:#555;
+}
+
+:root[data-theme="light"] #chatEndedNotice {
+  background:#fff;
+  color:#666;
+  border-color:#e0e0e0;
+}
+
+:root[data-theme="light"] #endVisitorChatButton {
+  color:#bd4444;
+  border-color:rgba(189,68,68,.4);
+}
 
 #chatPanel,
-#chatPanel *,
-#aiPanel,
-#aiPanel * {
+#chatPanel * {
   transition:
     background-color .2s ease,
     color .2s ease,
@@ -594,9 +499,12 @@
 }
 
 @media(max-width:600px) {
-  #chatButton { right:16px;bottom:16px; }
-  #aiButton { right:86px;bottom:16px; }
-  #chatPanel,#aiPanel {
+  #chatButton {
+    right:16px;
+    bottom:16px;
+  }
+
+  #chatPanel {
     right:8px;
     bottom:86px;
     width:calc(100vw - 16px);
@@ -629,12 +537,14 @@
       <a class="discord-nav" href="../discord/" aria-label="Discord" title="Discord">
         <img src="https://cdn.simpleicons.org/discord/5865F2" alt="">
       </a>
+
       <a class="instagram-nav"
          href="https://www.instagram.com/its_poshkin?stkn=MXhmb3FkOTRzOW04dQ%3D%3D&amp;utm_source=qr"
          aria-label="Instagram" title="Instagram"
          target="_blank" rel="noopener noreferrer">
         <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="">
       </a>
+
       <a class="github-nav"
          href="https://github.com/poshkin15"
          aria-label="GitHub" title="GitHub"
@@ -674,6 +584,7 @@
         <a class="btn primary" href="mailto:contact@poshkinomer.com">
           send email ↗
         </a>
+
         <a class="btn" href="https://fraser.hackclub.com/"
            target="_blank" rel="noopener">
           fraser.hackclub.com ↗
@@ -693,6 +604,7 @@
       <a href="../events/" style="color:var(--muted);text-decoration:none">events</a> ·
       <a href="./" style="color:var(--muted);text-decoration:none">contact</a>
     </div>
+
     <div class="signature">
       <span class="sig-label">Designed &amp; Built By</span>
       <span class="sig-name">Poshkin Omer</span>
@@ -700,96 +612,93 @@
   </div>
 </footer>
 
-<!-- POSHKIN AI BUTTON AND PANEL -->
+<!-- UNIFIED CHAT BUTTON -->
 
-<button id="aiButton" type="button"
-        aria-label="Open Poshkin AI"
-        title="Chat with Poshkin AI">✦</button>
+<button id="chatButton" type="button"
+        aria-label="Open chat"
+        title="Chat with Poshkin AI or human support">✦</button>
 
-<div id="aiPanel" aria-label="Poshkin AI chat">
-  <div class="ai-header">
-    <div class="ai-heading">
-      <div class="ai-avatar">✦</div>
+<!-- UNIFIED CHAT PANEL -->
+
+<div id="chatPanel" aria-label="Poshkin chat">
+
+  <div class="chat-header">
+    <div class="chat-heading">
+      <div class="chat-avatar">✦</div>
+
       <div>
-        <div class="ai-name">Poshkin AI</div>
-        <div class="ai-online">● AI ASSISTANT</div>
+        <div class="chat-title">~/poshkin/chat</div>
+        <div class="chat-status" id="chatStatus">● POSHKIN AI</div>
       </div>
     </div>
-    <button id="aiClose" type="button" aria-label="Close AI chat">×</button>
-  </div>
 
-  <div id="aiMessages" aria-live="polite">
-    <div class="ai-message bot">
-      Hey! I'm Poshkin AI 👋
-
-      I can help you learn about Poshkin's projects, Fraser Hack Club, Haven Vancouver, and more.
-
-      What would you like to know?
-    </div>
-  </div>
-
-  <form id="aiComposer">
-    <textarea id="aiInput" maxlength="2000" rows="1"
-              placeholder="Ask me anything..."
-              autocomplete="off"></textarea>
-    <button id="aiSend" type="submit" aria-label="Send message">↗</button>
-  </form>
-
-  <div class="ai-disclaimer">
-    AI assistant · Responses may not always be accurate
-  </div>
-</div>
-
-<!-- HUMAN LIVE CHAT BUTTON AND PANEL -->
-
-<button id="chatButton" aria-label="Open live chat" title="Live chat">💬</button>
-
-<div id="chatPanel">
-  <div class="chat-header">
-    <div class="chat-title">~/poshkin/chat</div>
-    <div class="chat-status" id="chatStatus">
-      <span class="chat-status-dot"></span>
-      <span id="chatStatusText">live</span>
-    </div>
+    <button id="chatClose" type="button" aria-label="Close chat">×</button>
   </div>
 
   <div id="chatIntro">
-    <p>Send me a message directly.<br>No account required.</p>
+    <p>
+      Welcome! Start a conversation with Poshkin AI.
+      You can request human support at any time.
+    </p>
+
     <input id="chatName" type="text" maxlength="80"
            placeholder="your name" autocomplete="name">
-    <p class="chat-fine-print">Please allow up to 2 hours for a response.</p>
-    <button id="startChatButton" type="button">Start Chat →</button>
+
+    <p class="chat-fine-print">
+      No account required. Please allow up to 2 hours for a human response.
+    </p>
+
+    <button id="startChatButton" type="button">
+      Start Conversation →
+    </button>
   </div>
 
-  <div id="chatMessages">
+  <div id="chatMessages" aria-live="polite">
     <div class="chat-empty" id="chatEmpty">
       Enter your name to start a conversation.
     </div>
   </div>
 
-  <div id="chatEndedNotice">This chat has ended.</div>
+  <div id="chatEndedNotice">
+    This conversation has ended.
+  </div>
+
+  <button id="requestHumanButton" type="button" style="display:none">
+    Request Human Support →
+  </button>
 
   <button id="endVisitorChatButton" type="button">
-    End This Chat
+    End This Conversation
   </button>
 
   <form id="chatComposer">
     <textarea id="chatInput" maxlength="2000"
-              placeholder="type a message..." rows="1"
-              autocomplete="off" disabled></textarea>
+              placeholder="type a message..."
+              rows="1" autocomplete="off" disabled></textarea>
+
     <button id="chatSend" type="submit" disabled>↗</button>
   </form>
 
+  <div class="chat-disclaimer">
+    Poshkin AI · AI responses may not always be accurate
+  </div>
+
   <button id="newChatButton" type="button" style="display:none">
-    Start New Chat →
+    Start New Conversation →
   </button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+/* ==========================================
+   SUPABASE CONFIGURATION
+========================================== */
+
 const SUPABASE_URL = "https://zrxculnvhdnqvdhrfays.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-iZ0ectVl2b38oSSuIUAXA_7sNYaQzA";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_-iZ0ectVl2b38oSSuIUAXA_7sNYaQzA";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -806,35 +715,52 @@ const supabaseClient = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 
 /* ==========================================
-   HUMAN LIVE CHAT JAVASCRIPT
+   CHAT ELEMENTS AND STATE
 ========================================== */
 
 const chatButton = $("chatButton");
 const chatPanel = $("chatPanel");
+const chatClose = $("chatClose");
+
+const chatIntro = $("chatIntro");
+const chatName = $("chatName");
+const startChatButton = $("startChatButton");
+const newChatButton = $("newChatButton");
+
 const chatMessages = $("chatMessages");
 const chatComposer = $("chatComposer");
 const chatInput = $("chatInput");
 const chatSend = $("chatSend");
-const chatName = $("chatName");
-const startChatButton = $("startChatButton");
-const newChatButton = $("newChatButton");
-const chatIntro = $("chatIntro");
-const chatEndedNotice = $("chatEndedNotice");
-const endVisitorChatButton = $("endVisitorChatButton");
-const chatStatus = $("chatStatus");
-const chatStatusText = $("chatStatusText");
 
-let conversationId = null;
+const chatStatus = $("chatStatus");
+const chatEndedNotice = $("chatEndedNotice");
+
+const requestHumanButton = $("requestHumanButton");
+const endVisitorChatButton = $("endVisitorChatButton");
+
 let visitorUserId = null;
-let realtimeChannel = null;
-let conversationChannel = null;
+let conversationId = null;
+
+let chatMode = "ai";
 let chatReady = false;
 let chatEnded = false;
 let visitorBanned = false;
+let chatLoading = false;
 
-function setStatus(text, ended = false) {
-  chatStatusText.textContent = text;
-  chatStatus.classList.toggle("ended", ended);
+let messageChannel = null;
+let conversationChannel = null;
+
+const displayedMessageIds = new Set();
+
+/* ==========================================
+   GENERAL CHAT HELPERS
+========================================== */
+
+function setStatus(text, mode = "ai") {
+  chatStatus.textContent = "● " + text;
+
+  chatStatus.classList.toggle("human", mode === "human");
+  chatStatus.classList.toggle("ended", mode === "ended");
 }
 
 function scrollToBottom() {
@@ -844,20 +770,11 @@ function scrollToBottom() {
 }
 
 function showSystemMessage(text) {
-  chatMessages.replaceChildren();
-  const el = document.createElement("div");
-  el.className = "chat-empty";
-  el.textContent = text;
-  chatMessages.appendChild(el);
-}
+  const element = document.createElement("div");
+  element.className = "chat-empty";
+  element.textContent = text;
 
-function showEmptyState() {
-  showSystemMessage("No messages yet. Start the conversation ↓");
-}
-
-function removeEmptyState() {
-  const empty = chatMessages.querySelector(".chat-empty");
-  if (empty) empty.remove();
+  chatMessages.replaceChildren(element);
 }
 
 function formatTime(timestamp) {
@@ -868,16 +785,41 @@ function formatTime(timestamp) {
 }
 
 function renderMessage(message) {
-  if (chatMessages.querySelector(`[data-message-id="${CSS.escape(String(message.id))}"]`)) {
-    return;
-  }
+  if (!message || message.id == null) return;
 
-  removeEmptyState();
+  const messageId = String(message.id);
+
+  if (displayedMessageIds.has(messageId)) return;
+
+  displayedMessageIds.add(messageId);
+
+  const empty = chatMessages.querySelector(".chat-empty");
+  if (empty) empty.remove();
 
   const wrapper = document.createElement("div");
-  wrapper.className = "chat-message " +
-    (message.sender === "admin" ? "admin" : "visitor");
-  wrapper.dataset.messageId = message.id;
+
+  let messageClass = "system";
+  let label = "";
+
+  if (message.sender === "visitor") {
+    messageClass = "visitor";
+  } else if (message.sender === "ai") {
+    messageClass = "ai";
+    label = "POSHKIN AI";
+  } else if (message.sender === "admin") {
+    messageClass = "admin";
+    label = "HUMAN SUPPORT";
+  }
+
+  wrapper.className = "chat-message " + messageClass;
+  wrapper.dataset.messageId = messageId;
+
+  if (label) {
+    const heading = document.createElement("div");
+    heading.className = "chat-message-label";
+    heading.textContent = label;
+    wrapper.appendChild(heading);
+  }
 
   const body = document.createElement("div");
   body.textContent = message.message;
@@ -887,75 +829,119 @@ function renderMessage(message) {
   time.textContent = formatTime(message.created_at);
 
   wrapper.append(body, time);
+
   chatMessages.appendChild(wrapper);
+  scrollToBottom();
 }
 
 async function removeMessageChannel() {
-  if (realtimeChannel) {
-    await supabaseClient.removeChannel(realtimeChannel);
-    realtimeChannel = null;
+  if (messageChannel) {
+    await supabaseClient.removeChannel(messageChannel);
+    messageChannel = null;
   }
 }
 
-async function checkVisitorBan() {
-  const { data, error } = await supabaseClient.rpc("is_visitor_banned");
+async function removeConversationChannel() {
+  if (conversationChannel) {
+    await supabaseClient.removeChannel(conversationChannel);
+    conversationChannel = null;
+  }
+}
+
+/* ==========================================
+   SUPABASE AUTHENTICATION
+========================================== */
+
+async function ensureVisitorSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
   if (error) throw error;
+
+  if (!data.session) {
+    const { error: signInError } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (signInError) throw signInError;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    throw userError || new Error("Could not identify visitor.");
+  }
+
+  visitorUserId = userData.user.id;
+}
+
+/* ==========================================
+   EDGE FUNCTION REQUESTS
+========================================== */
+
+async function callChatFunction(payload) {
+  const { data, error } =
+    await supabaseClient.functions.invoke("poshkin-ai", {
+      body: payload
+    });
+
+  if (error) {
+    console.error("Chat function error:", error);
+    throw new Error("The chat service could not be reached.");
+  }
+
+  if (!data) {
+    throw new Error("No response from chat service.");
+  }
+
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+
+/* ==========================================
+   VISITOR BAN CHECK
+========================================== */
+
+async function checkVisitorBan() {
+  const { data, error } =
+    await supabaseClient.rpc("is_visitor_banned");
+
+  if (error) throw error;
+
   return data === true;
 }
 
 function showBannedState() {
   visitorBanned = true;
   chatEnded = true;
+
   chatIntro.style.display = "block";
   chatName.disabled = true;
+
   startChatButton.style.display = "none";
+  newChatButton.style.display = "none";
+
   chatInput.disabled = true;
   chatSend.disabled = true;
-  newChatButton.style.display = "none";
+
+  requestHumanButton.style.display = "none";
   endVisitorChatButton.style.display = "none";
+
   chatEndedNotice.textContent =
-    "You cannot use live chat because this visitor ID has been blocked. If you believe this is a mistake, please contact contact@poshkinomer.com.";
+    "Chat is unavailable for this visitor. If you believe this is a mistake, please contact contact@poshkinomer.com.";
+
   chatEndedNotice.classList.add("visible");
-  setStatus("unavailable", true);
+
+  setStatus("UNAVAILABLE", "ended");
+
   showSystemMessage("Chat is unavailable for this visitor.");
 }
 
-function showEndedState() {
-  if (chatEnded) return;
-
-  chatEnded = true;
-  chatInput.disabled = true;
-  chatSend.disabled = true;
-  chatName.disabled = true;
-  endVisitorChatButton.style.display = "none";
-  chatEndedNotice.textContent = "This chat has ended.";
-  chatEndedNotice.classList.add("visible");
-  newChatButton.style.display = "block";
-  startChatButton.style.display = "none";
-  setStatus("ended", true);
-
-  const notice = document.createElement("div");
-  notice.className = "chat-empty";
-  notice.textContent = "Chat has ended.";
-  chatMessages.appendChild(notice);
-  scrollToBottom();
-}
-
-function prepareForNewChat() {
-  conversationId = null;
-  chatEnded = false;
-  chatIntro.style.display = "block";
-  chatName.disabled = false;
-  startChatButton.style.display = "block";
-  startChatButton.disabled = false;
-  chatInput.disabled = true;
-  chatSend.disabled = true;
-  newChatButton.style.display = "none";
-  endVisitorChatButton.style.display = "none";
-  chatEndedNotice.classList.remove("visible");
-  setStatus("live");
-  showSystemMessage("Enter your name to start a conversation.");
-}
+/* ==========================================
+   LOAD EXISTING CONVERSATION
+========================================== */
 
 async function loadMessages() {
   if (!conversationId) return;
@@ -969,9 +955,10 @@ async function loadMessages() {
   if (error) throw error;
 
   chatMessages.replaceChildren();
+  displayedMessageIds.clear();
 
   if (!data || data.length === 0) {
-    showEmptyState();
+    showSystemMessage("No messages yet. Send a message to begin.");
     return;
   }
 
@@ -979,31 +966,44 @@ async function loadMessages() {
   scrollToBottom();
 }
 
+/* ==========================================
+   REALTIME MESSAGE SUBSCRIPTION
+========================================== */
+
 function subscribeToMessages() {
-  if (!conversationId || realtimeChannel) return;
+  if (!conversationId || messageChannel) return;
 
-  const id = conversationId;
+  const subscribedConversation = conversationId;
 
-  realtimeChannel = supabaseClient
-    .channel("visitor-messages-" + id)
+  messageChannel = supabaseClient
+    .channel("unified-chat-" + subscribedConversation)
+
     .on("postgres_changes", {
       event: "INSERT",
       schema: "public",
       table: "messages",
-      filter: "conversation_id=eq." + id
+      filter: "conversation_id=eq." + subscribedConversation
     }, payload => {
-      if (conversationId !== id) return;
+      if (conversationId !== subscribedConversation) return;
+
       renderMessage(payload.new);
-      scrollToBottom();
     })
-    .subscribe(status => console.log("Visitor realtime:", status));
+
+    .subscribe(status => {
+      console.log("Chat realtime:", status);
+    });
 }
+
+/* ==========================================
+   REALTIME CONVERSATION SUBSCRIPTION
+========================================== */
 
 function subscribeToConversation() {
   if (!visitorUserId || conversationChannel) return;
 
   conversationChannel = supabaseClient
     .channel("visitor-conversations-" + visitorUserId)
+
     .on("postgres_changes", {
       event: "UPDATE",
       schema: "public",
@@ -1011,62 +1011,162 @@ function subscribeToConversation() {
       filter: "visitor_id=eq." + visitorUserId
     }, payload => {
       if (payload.new.id !== conversationId) return;
-      if (payload.new.status === "ended") showEndedState();
+
+      if (payload.new.status === "ended") {
+        showEndedState();
+        return;
+      }
+
+      if (payload.new.chat_mode === "human") {
+        setHumanMode();
+      }
     })
+
     .subscribe();
+}
+
+/* ==========================================
+   AI / HUMAN MODES
+========================================== */
+
+function setHumanMode() {
+  chatMode = "human";
+
+  setStatus("HUMAN SUPPORT", "human");
+
+  requestHumanButton.style.display = "none";
+
+  const disclaimer = document.querySelector(".chat-disclaimer");
+
+  if (disclaimer) {
+    disclaimer.textContent =
+      "Human support · Your messages are sent to the support team";
+  }
+}
+
+function setAIMode() {
+  chatMode = "ai";
+
+  setStatus("POSHKIN AI", "ai");
+
+  requestHumanButton.style.display = "block";
+
+  const disclaimer = document.querySelector(".chat-disclaimer");
+
+  if (disclaimer) {
+    disclaimer.textContent =
+      "Poshkin AI · AI responses may not always be accurate";
+  }
+}
+
+/* ==========================================
+   ENDED CONVERSATION
+========================================== */
+
+function showEndedState() {
+  if (chatEnded) return;
+
+  chatEnded = true;
+
+  chatInput.disabled = true;
+  chatSend.disabled = true;
+
+  requestHumanButton.style.display = "none";
+  endVisitorChatButton.style.display = "none";
+
+  chatEndedNotice.textContent = "This conversation has ended.";
+  chatEndedNotice.classList.add("visible");
+
+  newChatButton.style.display = "block";
+
+  setStatus("ENDED", "ended");
+
+  const notice = document.createElement("div");
+  notice.className = "chat-empty";
+  notice.textContent = "Conversation ended.";
+
+  chatMessages.appendChild(notice);
+  scrollToBottom();
+}
+
+/* ==========================================
+   STARTING / RESUMING CHAT
+========================================== */
+
+function prepareForNewChat() {
+  conversationId = null;
+  chatEnded = false;
+  chatMode = "ai";
+
+  chatIntro.style.display = "block";
+  chatName.disabled = false;
+
+  startChatButton.style.display = "block";
+  startChatButton.disabled = false;
+
+  newChatButton.style.display = "none";
+
+  chatInput.disabled = true;
+  chatSend.disabled = true;
+
+  requestHumanButton.style.display = "none";
+  endVisitorChatButton.style.display = "none";
+
+  chatEndedNotice.classList.remove("visible");
+
+  setAIMode();
+
+  displayedMessageIds.clear();
+
+  showSystemMessage("Enter your name to start a conversation.");
 }
 
 async function activateExistingChat(conversation) {
   conversationId = conversation.id;
   chatEnded = false;
+
   chatName.value = conversation.visitor_name || "";
   chatName.disabled = true;
+
+  chatIntro.style.display = "none";
   startChatButton.style.display = "none";
+  newChatButton.style.display = "none";
+
   chatInput.disabled = false;
   chatSend.disabled = false;
-  newChatButton.style.display = "none";
+
   endVisitorChatButton.style.display = "block";
   endVisitorChatButton.disabled = false;
+
   chatEndedNotice.classList.remove("visible");
-  setStatus("live");
+
+  if (conversation.chat_mode === "human") {
+    setHumanMode();
+  } else {
+    setAIMode();
+  }
 
   await loadMessages();
+
+  await removeMessageChannel();
   subscribeToMessages();
 }
 
 async function initializeChat() {
   try {
-    const { data: sessionData, error: sessionError } =
-      await supabaseClient.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    if (!sessionData.session) {
-      const { error } = await supabaseClient.auth.signInAnonymously();
-      if (error) throw error;
-    }
-
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
-
-    if (userError || !userData.user) {
-      throw userError || new Error("Could not identify visitor.");
-    }
-
-    visitorUserId = userData.user.id;
+    await ensureVisitorSession();
 
     visitorBanned = await checkVisitorBan();
 
     if (visitorBanned) {
       showBannedState();
-      subscribeToConversation();
       chatReady = true;
       return;
     }
 
     const { data, error } = await supabaseClient
       .from("conversations")
-      .select("id, visitor_name, status, ended_at")
+      .select("id, visitor_name, status, chat_mode")
       .eq("visitor_id", visitorUserId)
       .eq("status", "open")
       .order("updated_at", { ascending: false })
@@ -1082,13 +1182,21 @@ async function initializeChat() {
     }
 
     subscribeToConversation();
+
     chatReady = true;
 
   } catch (error) {
     console.error("Chat initialization:", error);
-    showSystemMessage("Chat couldn't connect right now. Please refresh and try again.");
+
+    showSystemMessage(
+      "Chat couldn't connect right now. Please refresh and try again."
+    );
   }
 }
+
+/* ==========================================
+   CREATE NEW CONVERSATION
+========================================== */
 
 async function startNewConversation() {
   const name = chatName.value.trim();
@@ -1099,8 +1207,9 @@ async function startNewConversation() {
     return;
   }
 
-  if (!visitorUserId) return;
+  if (!visitorUserId || chatLoading) return;
 
+  chatLoading = true;
   startChatButton.disabled = true;
   newChatButton.disabled = true;
 
@@ -1114,41 +1223,57 @@ async function startNewConversation() {
 
     await removeMessageChannel();
 
-    const { data, error } = await supabaseClient
-      .from("conversations")
-      .insert({
-        visitor_id: visitorUserId,
-        visitor_name: name,
-        status: "open"
-      })
-      .select("id, visitor_name, status, ended_at")
-      .single();
+    const result = await callChatFunction({
+      action: "start",
+      visitorName: name
+    });
 
-    if (error) throw error;
+    if (!result.conversationId) {
+      throw new Error("Conversation was not created.");
+    }
 
-    conversationId = data.id;
+    conversationId = result.conversationId;
     chatEnded = false;
 
-    chatMessages.replaceChildren();
-    showEmptyState();
-
+    chatIntro.style.display = "none";
     chatName.disabled = true;
-    chatInput.value = "";
+
     chatInput.disabled = false;
     chatSend.disabled = false;
 
     startChatButton.style.display = "none";
     newChatButton.style.display = "none";
+
     endVisitorChatButton.style.display = "block";
     endVisitorChatButton.disabled = false;
+
     chatEndedNotice.classList.remove("visible");
 
-    setStatus("live");
+    displayedMessageIds.clear();
+    chatMessages.replaceChildren();
+
+    setAIMode();
+
+    const welcome = document.createElement("div");
+    welcome.className = "chat-message ai";
+
+    const heading = document.createElement("div");
+    heading.className = "chat-message-label";
+    heading.textContent = "POSHKIN AI";
+
+    const body = document.createElement("div");
+    body.textContent =
+      "Hey! I'm Poshkin AI 👋\n\nI can help you learn about Poshkin's projects, Fraser Hack Club, Haven Vancouver, and more.\n\nWhat would you like to know?";
+
+    welcome.append(heading, body);
+    chatMessages.appendChild(welcome);
+
     subscribeToMessages();
+
     chatInput.focus();
 
   } catch (error) {
-    console.error("Start chat:", error);
+    console.error("Start conversation:", error);
 
     try {
       visitorBanned = await checkVisitorBan();
@@ -1157,9 +1282,13 @@ async function startNewConversation() {
     if (visitorBanned) {
       showBannedState();
     } else {
-      showSystemMessage("Could not start the chat. Please try again.");
+      showSystemMessage(
+        "Could not start the conversation. Please try again."
+      );
     }
+
   } finally {
+    chatLoading = false;
     startChatButton.disabled = false;
     newChatButton.disabled = false;
   }
@@ -1168,12 +1297,176 @@ async function startNewConversation() {
 startChatButton.addEventListener("click", startNewConversation);
 newChatButton.addEventListener("click", startNewConversation);
 
-endVisitorChatButton.addEventListener("click", async () => {
-  if (!conversationId || chatEnded || visitorBanned || !visitorUserId) return;
+chatName.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    startNewConversation();
+  }
+});
 
-  if (!confirm("End this conversation? You will need to start a new chat to message again.")) {
+/* ==========================================
+   SEND MESSAGE
+========================================== */
+
+chatComposer.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const message = chatInput.value.trim();
+
+  if (
+    !message ||
+    !conversationId ||
+    chatEnded ||
+    visitorBanned ||
+    chatLoading
+  ) {
     return;
   }
+
+  chatLoading = true;
+
+  chatSend.disabled = true;
+  chatInput.disabled = true;
+
+  chatInput.value = "";
+
+  // Show the visitor message immediately.
+  const temporaryId = "temporary-" + Date.now();
+
+  renderMessage({
+    id: temporaryId,
+    sender: "visitor",
+    message,
+    created_at: new Date().toISOString()
+  });
+
+  try {
+    visitorBanned = await checkVisitorBan();
+
+    if (visitorBanned) {
+      displayedMessageIds.delete(temporaryId);
+      showBannedState();
+      return;
+    }
+
+    const result = await callChatFunction({
+      action: "message",
+      conversationId,
+      message
+    });
+
+    if (result.chatMode === "human" || result.handoff) {
+      setHumanMode();
+
+      if (result.reply || result.message) {
+        renderMessage({
+          id: "handoff-" + Date.now(),
+          sender: "system",
+          message: result.reply || result.message,
+          created_at: new Date().toISOString()
+        });
+      }
+    } else if (result.reply) {
+      // The database is the source of truth. Reload to get real message IDs.
+      await loadMessages();
+    }
+
+  } catch (error) {
+    console.error("Send message:", error);
+
+    // Remove the optimistic message and restore the input.
+    const temporary = chatMessages.querySelector(
+      '[data-message-id="' + temporaryId + '"]'
+    );
+
+    if (temporary) temporary.remove();
+
+    displayedMessageIds.delete(temporaryId);
+
+    chatInput.value = message;
+
+    const notice = document.createElement("div");
+    notice.className = "chat-message system";
+    notice.textContent =
+      "Message couldn't be sent. Please try again.";
+
+    chatMessages.appendChild(notice);
+
+  } finally {
+    chatLoading = false;
+
+    if (!chatEnded && !visitorBanned) {
+      chatInput.disabled = false;
+      chatSend.disabled = false;
+      chatInput.focus();
+    }
+  }
+});
+
+chatInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+
+    if (!chatInput.disabled) {
+      chatComposer.requestSubmit();
+    }
+  }
+});
+
+/* ==========================================
+   REQUEST HUMAN SUPPORT
+========================================== */
+
+requestHumanButton.addEventListener("click", async () => {
+  if (!conversationId || chatEnded || chatLoading) return;
+
+  chatLoading = true;
+  requestHumanButton.disabled = true;
+
+  try {
+    const result = await callChatFunction({
+      action: "handoff",
+      conversationId
+    });
+
+    if (result.chatMode === "human" || result.handoff) {
+      setHumanMode();
+
+      const notice = document.createElement("div");
+      notice.className = "chat-message system";
+      notice.textContent =
+        result.message ||
+        "Your conversation has been transferred to human support.";
+
+      chatMessages.appendChild(notice);
+      scrollToBottom();
+    }
+
+  } catch (error) {
+    console.error("Human handoff:", error);
+
+    alert(
+      "We couldn't request human support right now. Please try again."
+    );
+
+  } finally {
+    chatLoading = false;
+    requestHumanButton.disabled = false;
+  }
+});
+
+/* ==========================================
+   END CONVERSATION
+========================================== */
+
+endVisitorChatButton.addEventListener("click", async () => {
+  if (!conversationId || chatEnded || visitorBanned || chatLoading) return;
+
+  const confirmed = confirm(
+    "End this conversation? You will need to start a new conversation to message again."
+  );
+
+  if (!confirmed) return;
 
   endVisitorChatButton.disabled = true;
 
@@ -1196,249 +1489,58 @@ endVisitorChatButton.addEventListener("click", async () => {
     if (error) throw error;
 
     if (!data) {
-      throw new Error("The conversation could not be ended. It may already be closed.");
+      throw new Error("Conversation could not be ended.");
     }
 
     showEndedState();
 
   } catch (error) {
-    console.error("Visitor end chat:", error);
+    console.error("End conversation:", error);
+
     endVisitorChatButton.disabled = false;
-    alert("Could not end the chat. Please try again.");
-  }
-});
 
-chatComposer.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const text = chatInput.value.trim();
-
-  if (!text || !conversationId || chatEnded || visitorBanned) return;
-
-  chatSend.disabled = true;
-  chatInput.disabled = true;
-
-  try {
-    visitorBanned = await checkVisitorBan();
-
-    if (visitorBanned) {
-      showBannedState();
-      return;
-    }
-
-    const { error: updateError } = await supabaseClient
-      .from("conversations")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId);
-
-    if (updateError) throw updateError;
-
-    const { data, error } = await supabaseClient
-      .from("messages")
-      .insert({
-        conversation_id: conversationId,
-        sender: "visitor",
-        message: text
-      })
-      .select("id, sender, message, created_at")
-      .single();
-
-    if (error) throw error;
-
-    renderMessage(data);
-    scrollToBottom();
-    chatInput.value = "";
-
-  } catch (error) {
-    console.error("Message send:", error);
-
-    try {
-      visitorBanned = await checkVisitorBan();
-    } catch (_) {}
-
-    if (visitorBanned) {
-      showBannedState();
-    } else {
-      showSystemMessage("Message failed to send. Please try again.");
-    }
-  } finally {
-    if (!chatEnded && !visitorBanned) {
-      chatInput.disabled = false;
-      chatSend.disabled = false;
-      chatInput.focus();
-    }
-  }
-});
-
-chatInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    if (!chatInput.disabled) chatComposer.requestSubmit();
-  }
-});
-
-chatName.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    if (startChatButton.style.display !== "none") {
-      startChatButton.click();
-    }
-  }
-});
-
-chatButton.addEventListener("click", async () => {
-  const open = chatPanel.classList.contains("open");
-
-  chatPanel.classList.toggle("open", !open);
-  chatButton.classList.toggle("active", !open);
-
-  if (!open) {
-    closeAI();
-  }
-
-  if (!open && !chatReady) {
-    await initializeChat();
-  }
-
-  if (!open && !chatEnded && !visitorBanned) {
-    (chatInput.disabled ? chatName : chatInput).focus();
+    alert("Could not end the conversation. Please try again.");
   }
 });
 
 /* ==========================================
-   POSHKIN AI JAVASCRIPT
+   CHAT WINDOW CONTROLS
 ========================================== */
 
-const aiButton = $("aiButton");
-const aiPanel = $("aiPanel");
-const aiClose = $("aiClose");
-const aiMessages = $("aiMessages");
-const aiComposer = $("aiComposer");
-const aiInput = $("aiInput");
-const aiSend = $("aiSend");
-
-let aiConversation = [];
-let aiLoading = false;
-
-function addAIMessage(text, type) {
-  const message = document.createElement("div");
-  message.className = "ai-message " + type;
-  message.textContent = text;
-  aiMessages.appendChild(message);
-  aiMessages.scrollTop = aiMessages.scrollHeight;
-  return message;
+function openChat() {
+  chatPanel.classList.add("open");
+  chatButton.classList.add("active");
 }
 
-function closeAI() {
-  aiPanel.classList.remove("open");
-  aiButton.classList.remove("active");
+function closeChat() {
+  chatPanel.classList.remove("open");
+  chatButton.classList.remove("active");
 }
 
-function toggleAI(open) {
-  aiPanel.classList.toggle("open", open);
-  aiButton.classList.toggle("active", open);
+chatButton.addEventListener("click", async () => {
+  const isOpen = chatPanel.classList.contains("open");
 
-  if (open) {
-    chatPanel.classList.remove("open");
-    chatButton.classList.remove("active");
-    aiInput.focus();
+  if (isOpen) {
+    closeChat();
+    return;
   }
-}
 
-aiButton.addEventListener("click", () => {
-  toggleAI(!aiPanel.classList.contains("open"));
-});
+  openChat();
 
-aiClose.addEventListener("click", closeAI);
+  if (!chatReady) {
+    await initializeChat();
+  }
 
-aiComposer.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const message = aiInput.value.trim();
-
-  if (!message || aiLoading || message.length > 2000) return;
-
-  aiLoading = true;
-  aiInput.value = "";
-  aiInput.disabled = true;
-  aiSend.disabled = true;
-
-  addAIMessage(message, "user");
-
-  const typing = addAIMessage("Poshkin AI is thinking...", "bot typing");
-
-  try {
-    // Ensure an anonymous Supabase session exists for the function request.
-    const { data: sessionData, error: sessionError } =
-      await supabaseClient.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    if (!sessionData.session) {
-      const { error } = await supabaseClient.auth.signInAnonymously();
-      if (error) throw error;
-    }
-
-    aiConversation.push({
-      role:"user",
-      content:message
-    });
-
-    // Keep the request within the function's conversation limit.
-    const { data, error } = await supabaseClient.functions.invoke("poshkin-ai", {
-      body: {
-        messages: aiConversation.slice(-12)
-      }
-    });
-
-    if (error) throw error;
-
-    if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
-      throw new Error("No AI response received.");
-    }
-
-    aiConversation.push({
-      role:"assistant",
-      content:data.reply
-    });
-
-    // Keep local conversation history manageable too.
-    aiConversation = aiConversation.slice(-12);
-
-    typing.remove();
-    addAIMessage(data.reply.trim(), "bot");
-
-  } catch (error) {
-    console.error("Poshkin AI error:", error);
-    typing.remove();
-
-    addAIMessage(
-      "Sorry, I couldn't connect right now. Please try again in a moment.",
-      "bot"
-    );
-
-    // Remove the failed user message from the conversation history.
-    if (aiConversation.length &&
-        aiConversation[aiConversation.length - 1].role === "user") {
-      aiConversation.pop();
-    }
-
-  } finally {
-    aiLoading = false;
-    aiInput.disabled = false;
-    aiSend.disabled = false;
-    aiInput.focus();
+  if (!chatEnded && !visitorBanned) {
+    (conversationId ? chatInput : chatName).focus();
   }
 });
 
-aiInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    aiComposer.requestSubmit();
-  }
-});
+chatClose.addEventListener("click", closeChat);
 
-/* Existing website navigation and animations */
+/* ==========================================
+   NAVIGATION AND ANIMATIONS
+========================================== */
 
 $("menuBtn").addEventListener("click", () => {
   $("navLinks").classList.toggle("open");
@@ -1453,13 +1555,20 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: .1 });
 
-document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+document.querySelectorAll(".reveal").forEach(element => {
+  observer.observe(element);
+});
 
 const marquee = $("marquee");
-if (marquee) marquee.innerHTML += marquee.innerHTML;
+
+if (marquee) {
+  marquee.innerHTML += marquee.innerHTML;
+}
 
 document.querySelectorAll(".upcoming").forEach(card => {
-  card.addEventListener("click", () => card.classList.toggle("tapped"));
+  card.addEventListener("click", () => {
+    card.classList.toggle("tapped");
+  });
 });
 </script>
 
