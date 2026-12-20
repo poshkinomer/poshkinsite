@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -816,6 +816,14 @@ let messageChannel = null;
 let conversationChannel = null;
 let typingIndicator = null;
 
+/*
+  Tracks the visitor message shown immediately in the UI.
+  Supabase's real message will update this element instead
+  of creating a second copy.
+*/
+let pendingVisitorElement = null;
+let pendingVisitorText = null;
+
 const displayedMessageIds = new Set();
 
 /* ==========================================
@@ -836,6 +844,9 @@ function scrollToBottom() {
 }
 
 function showSystemMessage(text) {
+  pendingVisitorElement = null;
+  pendingVisitorText = null;
+
   const element = document.createElement("div");
   element.className = "chat-empty";
   element.textContent = text;
@@ -848,6 +859,34 @@ function formatTime(timestamp) {
     hour: "numeric",
     minute: "2-digit"
   });
+}
+
+/* ==========================================
+   OPTIMISTIC VISITOR MESSAGE
+========================================== */
+
+function showOptimisticVisitorMessage(message) {
+  const empty = chatMessages.querySelector(".chat-empty");
+  if (empty) empty.remove();
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "chat-message visitor";
+  wrapper.dataset.pending = "true";
+
+  const body = document.createElement("div");
+  body.textContent = message;
+
+  const time = document.createElement("div");
+  time.className = "chat-message-time";
+  time.textContent = "Sending...";
+
+  wrapper.append(body, time);
+
+  pendingVisitorElement = wrapper;
+  pendingVisitorText = message;
+
+  chatMessages.appendChild(wrapper);
+  scrollToBottom();
 }
 
 /* ==========================================
@@ -899,6 +938,36 @@ function renderMessage(message) {
   const messageId = String(message.id);
 
   if (displayedMessageIds.has(messageId)) return;
+
+  /*
+    If this is the real visitor message matching our
+    optimistic message, update the existing bubble.
+    This prevents duplicates and keeps it above typing.
+  */
+  if (
+    message.sender === "visitor" &&
+    pendingVisitorElement &&
+    message.message === pendingVisitorText
+  ) {
+    pendingVisitorElement.dataset.messageId = messageId;
+    pendingVisitorElement.removeAttribute("data-pending");
+
+    const time = pendingVisitorElement.querySelector(
+      ".chat-message-time"
+    );
+
+    if (time) {
+      time.textContent = formatTime(message.created_at);
+    }
+
+    displayedMessageIds.add(messageId);
+
+    pendingVisitorElement = null;
+    pendingVisitorText = null;
+
+    scrollToBottom();
+    return;
+  }
 
   displayedMessageIds.add(messageId);
 
@@ -1028,6 +1097,9 @@ function showBannedState() {
 
   hideTypingIndicator();
 
+  pendingVisitorElement = null;
+  pendingVisitorText = null;
+
   chatIntro.style.display = "block";
   chatName.disabled = true;
 
@@ -1067,6 +1139,9 @@ async function loadMessages() {
 
   chatMessages.replaceChildren();
   displayedMessageIds.clear();
+
+  pendingVisitorElement = null;
+  pendingVisitorText = null;
 
   if (!data || data.length === 0) {
     showSystemMessage("No messages yet. Send a message to begin.");
@@ -1214,6 +1289,9 @@ function prepareForNewChat() {
   chatMode = "ai";
 
   hideTypingIndicator();
+
+  pendingVisitorElement = null;
+  pendingVisitorText = null;
 
   chatIntro.style.display = "block";
   chatName.disabled = false;
@@ -1367,6 +1445,9 @@ async function startNewConversation() {
     chatEndedNotice.classList.remove("visible");
 
     displayedMessageIds.clear();
+    pendingVisitorElement = null;
+    pendingVisitorText = null;
+
     chatMessages.replaceChildren();
 
     setAIMode();
@@ -1455,7 +1536,18 @@ chatComposer.addEventListener("submit", async event => {
       return;
     }
 
-    // Only show the typing indicator when AI is handling the conversation.
+    /*
+      IMPORTANT:
+      Display the visitor's message FIRST.
+      This happens immediately, before the AI request.
+    */
+    showOptimisticVisitorMessage(message);
+
+    /*
+      Only show the AI typing indicator after the
+      visitor's message is already visible.
+      Human support conversations do not show it.
+    */
     if (chatMode === "ai") {
       showTypingIndicator();
     }
@@ -1471,6 +1563,8 @@ chatComposer.addEventListener("submit", async event => {
     if (result.chatMode === "human" || result.handoff) {
       setHumanMode();
 
+      await loadMessages();
+
       if (result.reply || result.message) {
         renderMessage({
           id: "handoff-" + Date.now(),
@@ -1480,11 +1574,12 @@ chatComposer.addEventListener("submit", async event => {
         });
       }
 
-      await loadMessages();
-
     } else {
-      // Realtime displays the saved visitor and AI messages.
-      // Reload from the database to ensure everything is synchronized.
+      /*
+        Reload saved messages after the response.
+        This replaces the optimistic message with the
+        actual database messages and prevents duplicates.
+      */
       await loadMessages();
     }
 
@@ -1493,8 +1588,11 @@ chatComposer.addEventListener("submit", async event => {
 
     hideTypingIndicator();
 
-    // The visitor message may already have been saved by the server.
-    // Reload the database so we don't accidentally display a temporary duplicate.
+    /*
+      The visitor message might already have been saved.
+      Reload the database to check before asking them
+      to send anything again.
+    */
     try {
       await loadMessages();
     } catch (loadError) {
@@ -1747,3 +1845,4 @@ document.querySelectorAll(".upcoming").forEach(card => {
 
 </body>
 </html>
+```
