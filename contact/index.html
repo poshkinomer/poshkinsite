@@ -278,6 +278,71 @@
   opacity:.65;
 }
 
+/* AI TYPING INDICATOR */
+
+.chat-typing {
+  align-self:flex-start;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 13px;
+  background:#183c2b;
+  border:1px solid rgba(255,255,255,.08);
+  color:#eee;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.58rem;
+  border-radius:2px;
+}
+
+.chat-typing-label {
+  opacity:.7;
+  letter-spacing:.04em;
+}
+
+.chat-typing-dots {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.chat-typing-dots span {
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#a5e8b8;
+  animation:typingBounce 1.1s infinite ease-in-out;
+}
+
+.chat-typing-dots span:nth-child(2) {
+  animation-delay:.15s;
+}
+
+.chat-typing-dots span:nth-child(3) {
+  animation-delay:.3s;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform:translateY(0);
+    opacity:.45;
+  }
+
+  30% {
+    transform:translateY(-4px);
+    opacity:1;
+  }
+}
+
+:root[data-theme="light"] .chat-typing {
+  background:#e7f1e9;
+  color:#173d27;
+  border-color:#d0e2d4;
+}
+
+:root[data-theme="light"] .chat-typing-dots span {
+  background:#347b4b;
+}
+
 .chat-empty {
   margin:auto;
   text-align:center;
@@ -749,6 +814,7 @@ let chatLoading = false;
 
 let messageChannel = null;
 let conversationChannel = null;
+let typingIndicator = null;
 
 const displayedMessageIds = new Set();
 
@@ -783,6 +849,49 @@ function formatTime(timestamp) {
     minute: "2-digit"
   });
 }
+
+/* ==========================================
+   AI TYPING INDICATOR FUNCTIONS
+========================================== */
+
+function showTypingIndicator() {
+  hideTypingIndicator();
+
+  const indicator = document.createElement("div");
+  indicator.className = "chat-typing";
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-label", "Poshkin AI is typing");
+
+  const label = document.createElement("span");
+  label.className = "chat-typing-label";
+  label.textContent = "POSHKIN AI IS TYPING";
+
+  const dots = document.createElement("div");
+  dots.className = "chat-typing-dots";
+
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement("span");
+    dots.appendChild(dot);
+  }
+
+  indicator.append(label, dots);
+
+  typingIndicator = indicator;
+  chatMessages.appendChild(indicator);
+
+  scrollToBottom();
+}
+
+function hideTypingIndicator() {
+  if (typingIndicator) {
+    typingIndicator.remove();
+    typingIndicator = null;
+  }
+}
+
+/* ==========================================
+   RENDER MESSAGES
+========================================== */
 
 function renderMessage(message) {
   if (!message || message.id == null) return;
@@ -917,6 +1026,8 @@ function showBannedState() {
   visitorBanned = true;
   chatEnded = true;
 
+  hideTypingIndicator();
+
   chatIntro.style.display = "block";
   chatName.disabled = true;
 
@@ -1032,6 +1143,8 @@ function subscribeToConversation() {
 function setHumanMode() {
   chatMode = "human";
 
+  hideTypingIndicator();
+
   setStatus("HUMAN SUPPORT", "human");
 
   requestHumanButton.style.display = "none";
@@ -1068,6 +1181,8 @@ function showEndedState() {
 
   chatEnded = true;
 
+  hideTypingIndicator();
+
   chatInput.disabled = true;
   chatSend.disabled = true;
 
@@ -1097,6 +1212,8 @@ function prepareForNewChat() {
   conversationId = null;
   chatEnded = false;
   chatMode = "ai";
+
+  hideTypingIndicator();
 
   chatIntro.style.display = "block";
   chatName.disabled = false;
@@ -1330,23 +1447,17 @@ chatComposer.addEventListener("submit", async event => {
 
   chatInput.value = "";
 
-  // Show the visitor message immediately.
-  const temporaryId = "temporary-" + Date.now();
-
-  renderMessage({
-    id: temporaryId,
-    sender: "visitor",
-    message,
-    created_at: new Date().toISOString()
-  });
-
   try {
     visitorBanned = await checkVisitorBan();
 
     if (visitorBanned) {
-      displayedMessageIds.delete(temporaryId);
       showBannedState();
       return;
+    }
+
+    // Only show the typing indicator when AI is handling the conversation.
+    if (chatMode === "ai") {
+      showTypingIndicator();
     }
 
     const result = await callChatFunction({
@@ -1354,6 +1465,8 @@ chatComposer.addEventListener("submit", async event => {
       conversationId,
       message
     });
+
+    hideTypingIndicator();
 
     if (result.chatMode === "human" || result.handoff) {
       setHumanMode();
@@ -1366,33 +1479,41 @@ chatComposer.addEventListener("submit", async event => {
           created_at: new Date().toISOString()
         });
       }
-    } else if (result.reply) {
-      // The database is the source of truth. Reload to get real message IDs.
+
+      await loadMessages();
+
+    } else {
+      // Realtime displays the saved visitor and AI messages.
+      // Reload from the database to ensure everything is synchronized.
       await loadMessages();
     }
 
   } catch (error) {
     console.error("Send message:", error);
 
-    // Remove the optimistic message and restore the input.
-    const temporary = chatMessages.querySelector(
-      '[data-message-id="' + temporaryId + '"]'
-    );
+    hideTypingIndicator();
 
-    if (temporary) temporary.remove();
+    // The visitor message may already have been saved by the server.
+    // Reload the database so we don't accidentally display a temporary duplicate.
+    try {
+      await loadMessages();
+    } catch (loadError) {
+      console.error("Could not reload messages:", loadError);
+    }
 
-    displayedMessageIds.delete(temporaryId);
-
-    chatInput.value = message;
+    chatInput.value = "";
 
     const notice = document.createElement("div");
     notice.className = "chat-message system";
     notice.textContent =
-      "Message couldn't be sent. Please try again.";
+      "Couldn't get a response just now. If your message appears above, please don't resend it.";
 
     chatMessages.appendChild(notice);
+    scrollToBottom();
 
   } finally {
+    hideTypingIndicator();
+
     chatLoading = false;
 
     if (!chatEnded && !visitorBanned) {
