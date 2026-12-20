@@ -381,8 +381,6 @@ button:disabled {
   margin-bottom:18px;
   display:flex;
   flex-direction:column;
-
-  /* Prevent long messages from being clipped */
   overflow:visible;
   white-space:normal;
   text-overflow:clip;
@@ -1449,7 +1447,6 @@ function renderMessage(message) {
 
   const wrapper = document.createElement("div");
 
-  // Identify the sender.
   let senderClass = "visitor";
   let senderLabel = "VISITOR";
 
@@ -1840,7 +1837,12 @@ function handleConversationChange(payload) {
 
 /* MESSAGE REALTIME */
 
-function handleNewMessage(message) {
+function handleNewMessage(payload) {
+
+  // Supabase sends the actual inserted message inside payload.new.
+  const message = payload.new;
+
+  if (!message) return;
 
   if (!selectedConversation) return;
 
