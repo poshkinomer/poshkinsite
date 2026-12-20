@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -816,11 +816,6 @@ let messageChannel = null;
 let conversationChannel = null;
 let typingIndicator = null;
 
-/*
-  Tracks the visitor message shown immediately in the UI.
-  Supabase's real message will update this element instead
-  of creating a second copy.
-*/
 let pendingVisitorElement = null;
 let pendingVisitorText = null;
 
@@ -939,11 +934,6 @@ function renderMessage(message) {
 
   if (displayedMessageIds.has(messageId)) return;
 
-  /*
-    If this is the real visitor message matching our
-    optimistic message, update the existing bubble.
-    This prevents duplicates and keeps it above typing.
-  */
   if (
     message.sender === "visitor" &&
     pendingVisitorElement &&
@@ -986,7 +976,7 @@ function renderMessage(message) {
     label = "POSHKIN AI";
   } else if (message.sender === "admin") {
     messageClass = "admin";
-    label = "HUMAN SUPPORT";
+    label = "POSHKIN OMER";
   }
 
   wrapper.className = "chat-message " + messageClass;
@@ -1220,7 +1210,7 @@ function setHumanMode() {
 
   hideTypingIndicator();
 
-  setStatus("HUMAN SUPPORT", "human");
+  setStatus("POSHKIN OMER", "human");
 
   requestHumanButton.style.display = "none";
 
@@ -1228,7 +1218,7 @@ function setHumanMode() {
 
   if (disclaimer) {
     disclaimer.textContent =
-      "Human support · Your messages are sent to the support team";
+      "Chatting with Poshkin Omer · Your messages are sent directly to me";
   }
 }
 
@@ -1536,18 +1526,8 @@ chatComposer.addEventListener("submit", async event => {
       return;
     }
 
-    /*
-      IMPORTANT:
-      Display the visitor's message FIRST.
-      This happens immediately, before the AI request.
-    */
     showOptimisticVisitorMessage(message);
 
-    /*
-      Only show the AI typing indicator after the
-      visitor's message is already visible.
-      Human support conversations do not show it.
-    */
     if (chatMode === "ai") {
       showTypingIndicator();
     }
@@ -1575,11 +1555,6 @@ chatComposer.addEventListener("submit", async event => {
       }
 
     } else {
-      /*
-        Reload saved messages after the response.
-        This replaces the optimistic message with the
-        actual database messages and prevents duplicates.
-      */
       await loadMessages();
     }
 
@@ -1588,11 +1563,6 @@ chatComposer.addEventListener("submit", async event => {
 
     hideTypingIndicator();
 
-    /*
-      The visitor message might already have been saved.
-      Reload the database to check before asking them
-      to send anything again.
-    */
     try {
       await loadMessages();
     } catch (loadError) {
@@ -1655,7 +1625,7 @@ requestHumanButton.addEventListener("click", async () => {
       notice.className = "chat-message system";
       notice.textContent =
         result.message ||
-        "Your conversation has been transferred to human support.";
+        "Your conversation has been transferred to Poshkin Omer.";
 
       chatMessages.appendChild(notice);
       scrollToBottom();
@@ -1845,4 +1815,3 @@ document.querySelectorAll(".upcoming").forEach(card => {
 
 </body>
 </html>
-```
