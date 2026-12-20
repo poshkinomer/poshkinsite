@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PO monogram">
+  <rect width="64" height="64" fill="#000"/>
+  <path fill="#fff" fill-rule="evenodd" d="M42 22a17 17 0 1 0 0 34a17 17 0 0 0 0-34Zm0 7.5a9.5 9.5 0 1 1 0 19a9.5 9.5 0 0 1 0-19Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M10 9h20.5C42 9 49 15.5 49 25s-7 16-18.5 16H19v11H10V9Zm9 8v16h11.5c6.2 0 9.5-2.8 9.5-8s-3.3-8-9.5-8H19Z"/>
+</svg>
