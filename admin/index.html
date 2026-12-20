@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -379,35 +379,78 @@ button:disabled {
 .message {
   max-width:70%;
   margin-bottom:18px;
+  display:flex;
+  flex-direction:column;
+
+  /* Prevent long messages from being clipped */
+  overflow:visible;
+  white-space:normal;
+  text-overflow:clip;
+  font-family:"General Sans",sans-serif;
 }
 
-.message.visitor { margin-right:auto; }
+/* VISITOR: LEFT */
 
+.message.visitor {
+  margin-right:auto;
+  margin-left:0;
+  align-items:flex-start;
+}
+
+/* AI AND HUMAN: RIGHT */
+
+.message.ai,
 .message.admin {
   margin-left:auto;
-  text-align:right;
+  margin-right:0;
+  align-items:flex-end;
 }
+
+/* MESSAGE BUBBLE */
 
 .message-bubble {
   display:inline-block;
+  max-width:100%;
   padding:12px 15px;
   border:1px solid var(--border);
   background:var(--panel);
+  color:var(--text);
   text-align:left;
   line-height:1.5;
+  white-space:pre-wrap;
   overflow-wrap:anywhere;
+  word-break:break-word;
 }
+
+/* AI: GREEN BUBBLE */
+
+.message.ai .message-bubble {
+  background:#174b30;
+  color:#ffffff;
+  border-color:#246b43;
+}
+
+/* HUMAN SUPPORT: WHITE BUBBLE */
 
 .message.admin .message-bubble {
   background:var(--text);
-  color:#000;
+  color:#000000;
   border-color:var(--text);
 }
+
+/* MESSAGE LABELS */
 
 .message-meta {
   color:var(--muted);
   font-size:10px;
   margin-top:5px;
+  text-align:left;
+  line-height:1.4;
+}
+
+.message.ai .message-meta,
+.message.admin .message-meta {
+  text-align:right;
 }
 
 .system-message {
@@ -518,73 +561,73 @@ button:disabled {
 /* ACCOUNT MENU */
 
 .account-menu {
-  position: relative;
+  position:relative;
 }
 
 .account-button {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: #111;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 20px;
-  line-height: 1;
+  width:34px;
+  height:34px;
+  border:1px solid var(--border);
+  border-radius:5px;
+  background:#111;
+  color:var(--text);
+  cursor:pointer;
+  font-size:20px;
+  line-height:1;
 }
 
 .account-button:hover {
-  background: #222;
+  background:#222;
 }
 
 .account-dropdown {
-  display: none;
-  position: absolute;
-  top: 45px;
-  right: 0;
-  width: 260px;
-  padding: 18px;
-  background: #151515;
-  border: 1px solid var(--border);
-  z-index: 999;
-  box-shadow: 0 10px 30px rgba(0,0,0,.4);
-  color: var(--text);
+  display:none;
+  position:absolute;
+  top:45px;
+  right:0;
+  width:260px;
+  padding:18px;
+  background:#151515;
+  border:1px solid var(--border);
+  z-index:999;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  color:var(--text);
 }
 
 .account-dropdown.show {
-  display: block;
+  display:block;
 }
 
 .account-heading {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  margin-bottom: 18px;
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;
+  letter-spacing:1.5px;
+  margin-bottom:18px;
 }
 
 .account-label {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1px;
-  margin-bottom: 6px;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1px;
+  margin-bottom:6px;
 }
 
 .account-email {
-  font-size: 12px;
-  overflow-wrap: anywhere;
+  font-size:12px;
+  overflow-wrap:anywhere;
 }
 
 .account-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 15px 0;
+  height:1px;
+  background:var(--border);
+  margin:15px 0;
 }
 
 .account-role {
-  color: var(--green);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  font-weight: bold;
+  color:var(--green);
+  font-family:"JetBrains Mono",monospace;
+  font-size:12px;
+  font-weight:bold;
 }
 
 /* MOBILE */
@@ -1399,16 +1442,26 @@ async function loadMessages(conversationId) {
 
 function renderMessage(message) {
 
+  // Prevent duplicate messages from realtime and database loading.
   if (messagesEl.querySelector(
     `[data-id="${CSS.escape(String(message.id))}"]`
   )) return;
 
   const wrapper = document.createElement("div");
 
-  wrapper.className =
-    "message " +
-    (message.sender === "admin" ? "admin" : "visitor");
+  // Identify the sender.
+  let senderClass = "visitor";
+  let senderLabel = "VISITOR";
 
+  if (message.sender === "ai") {
+    senderClass = "ai";
+    senderLabel = "POSHKIN AI";
+  } else if (message.sender === "admin") {
+    senderClass = "admin";
+    senderLabel = "HUMAN SUPPORT";
+  }
+
+  wrapper.className = "message " + senderClass;
   wrapper.dataset.id = message.id;
 
   const bubble = document.createElement("div");
@@ -1417,7 +1470,8 @@ function renderMessage(message) {
 
   const meta = document.createElement("div");
   meta.className = "message-meta";
-  meta.textContent = formatTime(message.created_at);
+  meta.textContent =
+    senderLabel + " · " + formatTime(message.created_at);
 
   wrapper.append(bubble, meta);
 
@@ -1871,3 +1925,4 @@ checkExistingSession();
 
 </body>
 </html>
+```
