@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -105,6 +106,26 @@
   font-family:"JetBrains Mono",monospace;
   font-size:.82rem;
   font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* BETA BADGE */
+
+.chat-beta-badge {
+  display:inline-flex;
+  align-items:center;
+  padding:3px 7px;
+  border:1px solid rgba(255,190,80,.4);
+  border-radius:3px;
+  background:rgba(255,190,80,.10);
+  color:#ffbd59;
+  font-family:"JetBrains Mono",monospace;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1px;
+  line-height:1.4;
 }
 
 .chat-status {
@@ -691,7 +712,10 @@
       <div class="chat-avatar">✦</div>
 
       <div>
-        <div class="chat-title">~/poshkin/chat</div>
+        <div class="chat-title">
+          <span>~/poshkin/chat</span>
+          <span class="chat-beta-badge">BETA</span>
+        </div>
         <div class="chat-status" id="chatStatus">● POSHKIN AI</div>
       </div>
     </div>
