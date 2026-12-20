@@ -1395,6 +1395,71 @@ footer,
 :root[data-theme="light"] .ai-disclaimer { color:#777; }
 
 /* ==========================================
+   CONTACT CHAT BUTTON — ATTENTION ANIMATION
+========================================== */
+
+#chatButton {
+  position:fixed;
+  isolation:isolate;
+  animation:chatButtonPulse 2.2s ease-in-out infinite;
+}
+
+#chatButton::before {
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border:1px solid rgba(101,217,139,.75);
+  border-radius:50%;
+  animation:chatButtonRing 2.2s ease-out infinite;
+  pointer-events:none;
+  z-index:-1;
+}
+
+#chatButton::after {
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border:1px solid rgba(101,217,139,.35);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:-1;
+}
+
+@keyframes chatButtonPulse {
+  0%,100% {
+    box-shadow:0 10px 35px rgba(0,0,0,.35),
+               0 0 0 rgba(101,217,139,0);
+  }
+  50% {
+    box-shadow:0 10px 35px rgba(0,0,0,.35),
+               0 0 18px rgba(101,217,139,.35);
+  }
+}
+
+@keyframes chatButtonRing {
+  0% {
+    transform:scale(1);
+    opacity:.8;
+  }
+  100% {
+    transform:scale(1.35);
+    opacity:0;
+  }
+}
+
+/* STOP ANIMATION WHEN CHAT IS OPEN */
+
+#chatButton.active {
+  animation:none;
+}
+
+#chatButton.active::before,
+#chatButton.active::after {
+  animation:none;
+  opacity:0;
+}
+
+/* ==========================================
    CHAT RESPONSIVENESS
 ========================================== */
 
@@ -1428,5 +1493,10 @@ footer,
     animation-duration:.01ms!important;
     animation-iteration-count:1!important;
     transition-duration:.01ms!important;
+  }
+
+  #chatButton,
+  #chatButton::before {
+    animation:none!important;
   }
 }
