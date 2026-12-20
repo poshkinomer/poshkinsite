@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -816,6 +815,11 @@ let messageChannel = null;
 let conversationChannel = null;
 let typingIndicator = null;
 
+/* ADMIN TYPING STATE */
+let adminTypingChannel = null;
+let adminTypingIndicator = null;
+let adminTypingTimeout = null;
+
 let pendingVisitorElement = null;
 let pendingVisitorText = null;
 
@@ -921,6 +925,96 @@ function hideTypingIndicator() {
     typingIndicator.remove();
     typingIndicator = null;
   }
+}
+
+/* ==========================================
+   ADMIN TYPING INDICATOR
+========================================== */
+
+function showAdminTypingIndicator() {
+  if (adminTypingIndicator) {
+    adminTypingIndicator.remove();
+    adminTypingIndicator = null;
+  }
+
+  const indicator = document.createElement("div");
+  indicator.className = "chat-typing";
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-label", "Poshkin Omer is typing");
+
+  const label = document.createElement("span");
+  label.className = "chat-typing-label";
+  label.textContent = "POSHKIN OMER IS TYPING";
+
+  const dots = document.createElement("div");
+  dots.className = "chat-typing-dots";
+
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement("span");
+    dots.appendChild(dot);
+  }
+
+  indicator.append(label, dots);
+
+  adminTypingIndicator = indicator;
+  chatMessages.appendChild(indicator);
+
+  scrollToBottom();
+}
+
+function hideAdminTypingIndicator() {
+  clearTimeout(adminTypingTimeout);
+  adminTypingTimeout = null;
+
+  if (adminTypingIndicator) {
+    adminTypingIndicator.remove();
+    adminTypingIndicator = null;
+  }
+}
+
+async function removeAdminTypingChannel() {
+  hideAdminTypingIndicator();
+
+  if (adminTypingChannel) {
+    const channel = adminTypingChannel;
+    adminTypingChannel = null;
+
+    await supabaseClient.removeChannel(channel);
+  }
+}
+
+async function subscribeToAdminTyping() {
+  await removeAdminTypingChannel();
+
+  if (!conversationId || chatEnded || visitorBanned) return;
+
+  const subscribedConversation = conversationId;
+
+  adminTypingChannel = supabaseClient
+    .channel("visitor-typing-" + subscribedConversation)
+
+    .on("broadcast", { event: "typing" }, event => {
+      if (conversationId !== subscribedConversation) return;
+      if (event.payload?.sender !== "admin") return;
+
+      if (event.payload?.isTyping === true) {
+        clearTimeout(adminTypingTimeout);
+
+        showAdminTypingIndicator();
+
+        // Safety timeout in case a stop event is missed.
+        adminTypingTimeout = setTimeout(() => {
+          hideAdminTypingIndicator();
+        }, 4000);
+
+      } else {
+        hideAdminTypingIndicator();
+      }
+    })
+
+    .subscribe(status => {
+      console.log("Visitor typing realtime:", status);
+    });
 }
 
 /* ==========================================
@@ -1086,6 +1180,7 @@ function showBannedState() {
   chatEnded = true;
 
   hideTypingIndicator();
+  removeAdminTypingChannel();
 
   pendingVisitorElement = null;
   pendingVisitorText = null;
@@ -1242,11 +1337,16 @@ function setAIMode() {
 ========================================== */
 
 function showEndedState() {
-  if (chatEnded) return;
+  if (chatEnded) {
+    hideAdminTypingIndicator();
+    removeAdminTypingChannel();
+    return;
+  }
 
   chatEnded = true;
 
   hideTypingIndicator();
+  removeAdminTypingChannel();
 
   chatInput.disabled = true;
   chatSend.disabled = true;
@@ -1274,6 +1374,8 @@ function showEndedState() {
 ========================================== */
 
 function prepareForNewChat() {
+  removeAdminTypingChannel();
+
   conversationId = null;
   chatEnded = false;
   chatMode = "ai";
@@ -1335,6 +1437,8 @@ async function activateExistingChat(conversation) {
 
   await removeMessageChannel();
   subscribeToMessages();
+
+  await subscribeToAdminTyping();
 }
 
 async function initializeChat() {
@@ -1407,6 +1511,7 @@ async function startNewConversation() {
     }
 
     await removeMessageChannel();
+    await removeAdminTypingChannel();
 
     const result = await callChatFunction({
       action: "start",
@@ -1457,6 +1562,8 @@ async function startNewConversation() {
     chatMessages.appendChild(welcome);
 
     subscribeToMessages();
+
+    await subscribeToAdminTyping();
 
     chatInput.focus();
 
