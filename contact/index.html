@@ -1571,19 +1571,8 @@ async function startNewConversation() {
 
     setAIMode();
 
-    const welcome = document.createElement("div");
-    welcome.className = "chat-message ai";
-
-    const heading = document.createElement("div");
-    heading.className = "chat-message-label";
-    heading.textContent = "POSHKIN AI";
-
-    const body = document.createElement("div");
-    body.textContent =
-      "Hey! I'm Poshkin AI 👋\n\nI can help you learn about Poshkin's projects, Fraser Hack Club, Haven Vancouver, and more.\n\nWhat would you like to know?";
-
-    welcome.append(heading, body);
-    chatMessages.appendChild(welcome);
+    // Load the welcome message saved by the Edge Function in Supabase.
+    await loadMessages();
 
     subscribeToMessages();
 
