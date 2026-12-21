@@ -1346,7 +1346,9 @@ function setAIMode() {
 
   setStatus("POSHKIN AI", "ai");
 
-  requestHumanButton.style.display = "block";
+  // Only show the human-support button after a conversation exists.
+  requestHumanButton.style.display =
+    conversationId && !chatEnded && !visitorBanned ? "block" : "none";
 
   const disclaimer = document.querySelector(".chat-disclaimer");
 
