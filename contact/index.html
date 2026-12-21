@@ -701,7 +701,7 @@
 
 <button id="chatButton" type="button"
         aria-label="Open chat"
-        title="Chat with Poshkin AI or human support">✦</button>
+        title="Chat with Poshkin AI or live support">✦</button>
 
 <!-- UNIFIED CHAT PANEL -->
 
@@ -726,14 +726,14 @@
   <div id="chatIntro">
     <p>
       Welcome! Start a conversation with Poshkin AI.
-      You can request human support at any time.
+      You can request live support at any time.
     </p>
 
     <input id="chatName" type="text" maxlength="80"
            placeholder="your name" autocomplete="name">
 
     <p class="chat-fine-print">
-      No account required. Please allow up to 2 hours for a human response.
+      No account required. Please allow up to 2 hours for a live support response.
     </p>
 
     <button id="startChatButton" type="button">
@@ -752,7 +752,7 @@
   </div>
 
   <button id="requestHumanButton" type="button" style="display:none">
-    Request Human Support →
+    Request Live Support →
   </button>
 
   <button id="endVisitorChatButton" type="button">
@@ -1725,7 +1725,7 @@ chatInput.addEventListener("keydown", event => {
 });
 
 /* ==========================================
-   REQUEST HUMAN SUPPORT
+   REQUEST LIVE SUPPORT
 ========================================== */
 
 requestHumanButton.addEventListener("click", async () => {
@@ -1754,10 +1754,10 @@ requestHumanButton.addEventListener("click", async () => {
     }
 
   } catch (error) {
-    console.error("Human handoff:", error);
+    console.error("Live support handoff:", error);
 
     alert(
-      "We couldn't request human support right now. Please try again."
+      "We couldn't request live support right now. Please try again."
     );
 
   } finally {
